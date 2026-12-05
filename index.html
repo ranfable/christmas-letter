@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>圣诞来信</title>
+<!-- 分享出去的样子（晨 2026-12 选的 B：红毛毡上的信纸）。X 读这些生成带图的卡片；微信不读，只显示网页标题。
+     og:image 要写带域名的完整地址，X 不认相对路径。换域名的话这里两行一起改。 -->
+<meta name="description" content="写一封信给 TA，TA 要先装扮一棵圣诞树或一个花环，信才会打开。Write a letter that opens once they decorate a tree or a wreath.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="圣诞来信 · A Christmas Letter">
+<meta property="og:description" content="写一封信给 TA，TA 要先装扮一棵圣诞树或一个花环，信才会打开。Write a letter that opens once they decorate a tree or a wreath.">
+<meta property="og:url" content="https://christmas.bowiling.com/">
+<meta property="og:image" content="https://christmas.bowiling.com/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="红毛毡桌布上的一封手写圣诞信">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<!-- 日间还是夜间跟着手机走。放在最前面，页面一出来就是对的颜色，不会先闪一下。 -->
+<script>document.documentElement.dataset.mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'day';</script>
+<!-- 字体都放在 fonts/ 里，不经过 Google Fonts，大陆也能加载。中文字体切成小块，浏览器只下载用到的字。 -->
+<link rel="stylesheet" href="fonts/yozai/result.css">
+<link rel="stylesheet" href="fonts/ximai/result.css">
+<style>
+/* 英文字体：Coming Soon（Apache 2.0）和 The Girl Next Door（OFL），授权文件在各自的文件夹里。 */
+@font-face {
+  font-family: "Coming Soon"; font-display: swap;
+  src: url("fonts/coming-soon/coming-soon-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "The Girl Next Door"; font-display: swap;
+  src: url("fonts/the-girl-next-door/the-girl-next-door-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "The Girl Next Door"; font-display: swap;
+  src: url("fonts/the-girl-next-door/the-girl-next-door-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* 同一个英文手写体，去掉数字。信里有中文时用它，数字就轮到喜脉来写，高低才对得上。 */
+@font-face {
+  font-family: "Girl Next Door Letters"; font-display: swap;
+  src: url("fonts/the-girl-next-door/the-girl-next-door-latin.woff2") format("woff2");
+  unicode-range: U+0000-002F, U+003A-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122;
+}
+:root {
+  /* 一张手绘贺卡：纸、铅笔线、水彩色块。单栏，手机优先，一次只做一件事。 */
+  /* 日间是燕麦米，夜间是豆沙（在下面 [data-mode="night"] 里）。写信、选择、装扮三页共用；信纸页两种模式一样。 */
+  --paper: #efe0c8;
+  --sheet: #faf1e0;
+  --sheet-on: #fff9ec;
+  /* 信纸单独一个颜色：比卡片暖、暗一点，不刺眼。收尾动画里的光和门板也褪成它。 */
+  --letterpaper: #f1e3c6;
+  --rule: rgba(140, 104, 66, .2);
+  /* 旧信纸四边微微发黄，过渡的纸和真信纸都用它 */
+  --aged: linear-gradient(to right, rgba(140, 92, 44, .13), transparent 7%, transparent 93%, rgba(140, 92, 44, .13)), linear-gradient(to bottom, rgba(140, 92, 44, .1), transparent 6%, transparent 94%, rgba(140, 92, 44, .15));
+  /* --ink 是页面上的字，夜间会变浅；--pencil 是写在纸上、卡片上的字，一直是深的 */
+  --ink: #4b3f38;
+  --pencil: #4b453f;
+  --soft: #7b6455;
+  --red: #b8493f;
+  --green: #6f8f69;
+  --gold: #e3b84e;
+  --line: rgba(75, 69, 63, .28);
+  --star: var(--red);
+  --ring: #d99a35;
+  --btn: #b8493f; --btn-ink: #fffaf2; --btn-edge: #7d342c;
+  --flake: #c08a7c;
+  --edge: #8a5a4c; --shade: rgba(120, 80, 60, .4);
+  --dusk: .04; --off: brightness(.6) saturate(.85); --off-card: #e2c4ae;
+  --swag: .4;
+  /* 象牙白信封：同一种颜色的深浅叠出层次，不描边 */
+  --env-ink: #f6e9cf;
+  --cloth-shade: rgba(74, 30, 26, .32); --cloth-base: #722623;
+  /* 装扮页的场景：线条、地面、门，和礼物盒的四种颜色（和小镇的房子是一套） */
+  --sline: #a9564b; --ground: #f7eedd; --rug: #eccfbc; --trim: #f5ead6; --glass: #f6ecd8; --lit: #f3e3be; --moon: transparent; --halo: transparent;
+  --door: #faf3e5; --door-line: #cba695; --door-edge: #a9564b;
+  --g0: #d9a394; --g1: #e2c38e; --g2: #c3c79f; --g3: #fcf4e4;
+  /* 页面用悠哉配 Coming Soon，清楚好读；信纸上的信用喜脉喜欢体配 The Girl Next Door，像真写的一封信。 */
+  --hand: "Coming Soon", "Yozai Light", "Kaiti SC", "STKaiti", "KaiTi", cursive;
+  --body: "Coming Soon", "Yozai Light", "Kaiti SC", "STKaiti", "KaiTi", cursive;
+  --letter: "The Girl Next Door", "FontQu Smile 常规", "Kaiti SC", "STKaiti", "KaiTi", cursive;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .27 0 0 0 0 .22 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  color-scheme: only light;
+}
+[data-mode="night"] {
+  --paper: #6b4640;
+  --sheet: #f0dfc4;
+  --sheet-on: #f8ecd2;
+  --ink: #f6ead2;
+  --soft: #e8d5c0;
+  --line: rgba(60, 34, 30, .55);
+  --star: var(--gold);
+  --ring: #f0c96a;
+  --btn: #f3e6cd; --btn-ink: #6e2f2c; --btn-edge: #3f1716;
+  --flake: #f3e6d2;
+  --edge: #432723; --shade: rgba(44, 22, 18, .5);
+  --dusk: .12; --off: brightness(.42) saturate(.85); --off-card: #dfbba6;
+  --swag: .52;
+  --cloth-shade: rgba(28, 6, 6, .46); --cloth-base: #511a19;
+  --sline: #ecdabd; --ground: #5c3a34; --rug: #85503f; --trim: #7d584d; --glass: #54373a; --lit: #f0cd7c; --moon: #f0cd7c; --halo: rgba(240, 205, 124, .16);
+  --door: #eddfc6; --door-line: #b59680; --door-edge: #4a2d28;
+  --g0: #a4604f; --g1: #b48f63; --g2: #8a8768; --g3: #dcc7a6;
+  color-scheme: dark;
+}
+.cjk { --letter: "Girl Next Door Letters", "FontQu Smile 常规", "Kaiti SC", "STKaiti", "KaiTi", cursive; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+/* 这几款字只有一种粗细，不让浏览器硬加粗，细线才不会被描胖。 */
+html { font-synthesis: none; }
+body {
+  position: relative; min-height: 100vh; transition: background-color .3s;
+  background-color: var(--paper);
+  background-image: var(--grain);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 17px;
+  line-height: 1.7;
+  -webkit-tap-highlight-color: transparent;
+}
+.wrap { max-width: 460px; margin: 0 auto; padding: 14px 20px 56px; }
+header.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 40px; }
+.brand { font-family: var(--hand); font-size: 20px; font-weight: 700; letter-spacing: .04em; }
+.brand i { color: var(--star); font-style: normal; }
+/* 署名，和雪笺一样写 by CAFIG（晨的账号）。小一号、细一点、颜色淡，不抢名字 */
+.brand .by { margin-left: 8px; font-family: "Coming Soon", cursive; font-size: 12px; font-weight: 400; font-style: normal; letter-spacing: .03em; color: var(--soft); }
+button { font: inherit; color: inherit; }
+.lang { background: none; border: 0; padding: 6px 4px; font-family: var(--hand); font-size: 17px; color: var(--soft); cursor: pointer; text-decoration: underline; text-decoration-style: wavy; text-underline-offset: 4px; }
+.lang, .brand { white-space: nowrap; }
+.corner-btns { display: flex; align-items: center; gap: 10px; }
+.mode {
+  position: relative; background: var(--paper); border: 1.3px solid currentColor; border-radius: 50% 47% 52% 48% / 48% 52% 47% 50%;
+  padding: 5px; line-height: 0; color: var(--soft); cursor: pointer;
+}
+.mode::after { content: ""; position: absolute; inset: -7px; } /* 点的范围比画的大一圈 */
+.mode svg { width: 20px; height: 20px; display: block; }
+.mode .moon, [data-mode="night"] .mode .sun { display: block; }
+.mode .sun, [data-mode="night"] .mode .moon { display: none; }
+h1 { font-family: var(--hand); font-size: 30px; line-height: 1.25; margin: 22px 0 6px; text-wrap: balance; font-weight: 700; }
+.lede { margin: 0 0 20px; color: var(--soft); }
+.screen[hidden] { display: none; }
+:focus-visible { outline: 2px dashed var(--star); outline-offset: 3px; }
+
+/* 写信：直接写在信纸上，信纸插在信封里。按火漆，信封升上来把信收进去。
+   #s-home 的 data-state：write 在写，sealing 正在封（或正在拆），sent 封好了。 */
+#s-home h1 { font-size: 27px; margin: 38px 0 2px; }
+#s-home .lede { font-size: 16px; margin: 0 0 16px; text-wrap: balance; }
+.desk { --ew: min(calc(min(100vw, 460px) - 28px), 372px); --eh: calc(var(--ew) * .5764); position: relative; width: var(--ew); margin-left: calc(50% - var(--ew) / 2); }
+.desk svg { display: block; width: 100%; height: auto; overflow: visible; }
+.wp { position: relative; width: calc(var(--ew) - 52px); margin: 0 auto; }
+.desk .sheet { padding: 26px 22px calc(var(--eh) * .69); min-height: 0; font-size: 23px; }
+.desk .sheet::before { will-change: transform; } /* 纸单独一层，打字时不用重画毛边 */
+:lang(en) .desk .sheet { font-size: 21px; }
+.ln { display: flex; align-items: baseline; gap: 8px; line-height: 44px; }
+.ln span, #count { flex: none; font-family: "Coming Soon", "Yozai Light", "Kaiti SC", "STKaiti", cursive; font-size: 15px; color: #967c5c; }
+.desk input, .desk textarea { font: inherit; color: var(--pencil); caret-color: #a5423f; background: none; border: 0; border-radius: 0; padding: 0; margin: 0; min-width: 0; width: 100%; outline: none; -webkit-appearance: none; appearance: none; }
+.desk input { font-size: 25px; line-height: 34px; height: 36px; border-bottom: 1.5px dashed #c9ab84; padding: 0 4px; }
+:lang(en) .desk input { font-size: 22px; }
+.desk input:focus { border-bottom: 1.5px solid #a5423f; }
+.ft { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
+.ft .ln { flex: 0 1 152px; }
+/* 跟着字数长高：底下垫一份看不见的同样的字，把格子撑开 */
+.grow { display: grid; margin: 4px 0; line-height: 42px; --rule-on: var(--rule); background: linear-gradient(to top, var(--rule-on) 1px, transparent 1px) 0 -8px / 100% 42px; }
+.grow:focus-within { --rule-on: rgba(140, 104, 66, .42); }
+.grow::after, .grow textarea { grid-area: 1 / 1; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 42px; min-height: 210px; }
+.grow::after { content: attr(data-v) ' '; visibility: hidden; }
+.grow textarea { resize: none; overflow: hidden; }
+.grow textarea::placeholder { color: #a08a6c; opacity: 1; }
+
+.env { position: relative; z-index: 2; margin-top: calc(var(--eh) * -.64); }
+.env-back { position: absolute; z-index: 0; left: 0; right: 0; bottom: calc(var(--ew) * .2305); transform-origin: 50% 55.6%; }
+.slot { position: relative; z-index: 1; }
+.sealbtn { position: absolute; left: 50%; top: 31%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 7px 26px; background: none; border: 0; cursor: pointer; white-space: nowrap; font-family: var(--hand); font-size: 17.5px; line-height: 1.4; color: var(--env-ink); text-shadow: 0 1px 0 rgba(30, 6, 6, .55); }
+.wax { display: block; width: calc(var(--ew) * .21); transition: transform .12s; filter: drop-shadow(0 2px 0 rgba(30, 6, 6, .4)); }
+.wax img { display: block; width: 100%; height: auto; }
+.sealbtn:active .wax { transform: scale(.93); }
+.env-flap, .stamp, .adr { position: absolute; }
+.env-flap { left: 0; right: 0; top: 0; transform-origin: 50% 0; }
+.stamp { left: 50%; top: 58.5%; width: calc(var(--ew) * .21); margin: calc(var(--ew) * -.105) 0 0 calc(var(--ew) * -.105); }
+.stamp .wax { position: relative; width: 100%; }
+.adr { left: 12%; right: 12%; bottom: 3.5%; margin: 0; text-align: center; font-family: var(--letter); font-size: 25px; line-height: 1.5; color: var(--env-ink); text-shadow: 0 1px 0 rgba(30, 6, 6, .55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.links { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 22px; margin-top: 10px; }
+.links .backlink { margin: 0; padding: 8px 4px; }
+.sent { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 24px; }
+.sent input { font: 13px/1.4 ui-monospace, Menlo, monospace; width: 100%; padding: 9px 12px; border: 1.3px solid var(--edge); border-radius: 10px 13px 9px 12px / 12px 9px 13px 10px; background: var(--sheet); color: var(--pencil); text-overflow: ellipsis; }
+.sent .note { min-height: 1.6em; margin: -4px 0 -8px; text-align: center; }
+ul.tips { margin-top: 12px; }
+
+#s-home[data-state="write"] .env-flap, #s-home[data-state="write"] .stamp, #s-home[data-state="write"] .adr, #s-home:not([data-state="write"]) .sealbtn { visibility: hidden; }
+#s-home:not([data-state="sent"]) .sent, #s-home:not([data-state="sent"]) .tips, #s-home:not([data-state="sent"]) #reopen, #s-home[data-state="sealing"] .links, #s-home[data-state="sent"] .slot, #s-home[data-state="sent"] .env-back { display: none; }
+#s-home:not([data-state="write"]) .desk { height: var(--eh); margin-top: 24px; }
+#s-home:not([data-state="write"]) .env { position: absolute; left: 0; right: 0; top: 0; margin: 0; }
+/* 封信的时候，信纸装在一个只看得到上半截的套子里，露不出信封底下 */
+#s-home[data-state="sealing"] { pointer-events: none; }
+#s-home[data-state="sealing"] .slot { position: absolute; left: -12px; right: -12px; bottom: 0; height: 3000px; overflow: hidden; }
+#s-home[data-state="sealing"] .wp { position: absolute; left: 50%; margin-left: calc((var(--ew) - 52px) / -2); top: calc(3000px - var(--eh) + 8px); }
+#s-home[data-state="sent"] .sent, #s-home[data-state="sent"] .links, #s-home[data-state="sent"] .tips { animation: showup .35s both; }
+@keyframes showup { from { opacity: 0; } }
+
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.btn {
+  font-family: var(--hand); font-size: 20px; font-weight: 700; cursor: pointer; padding: 9px 18px;
+  background: var(--btn); color: var(--btn-ink); border: 1.5px solid var(--btn-edge);
+  border-radius: 14px 10px 13px 9px / 9px 13px 10px 14px;
+}
+.btn:active { transform: translateY(1px); }
+.note { margin: 0; font-size: 15px; color: var(--soft); line-height: 1.6; }
+.note li { margin-left: 1.1em; }
+ul.note { padding: 0; }
+
+/* 选树还是花环：两处亮着灯的地方。没点之前都像傍晚一样暗一点，点中的那边开灯，另一边关灯。 */
+.choose { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.pick {
+  position: relative; background: #f1e3c6; border: 1.5px solid var(--edge); cursor: pointer; padding: 7px 7px 6px;
+  border-radius: 16px 11px 15px 10px / 10px 15px 11px 16px; box-shadow: 0 2px 0 var(--shade);
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  font-family: var(--hand); font-size: 21px; font-weight: 700;
+  transition: transform .35s cubic-bezier(.3, 1.4, .5, 1), filter .35s, background-color .35s, box-shadow .2s;
+}
+.pick > span:first-child { display: block; width: 100%; overflow: hidden; border: 1.2px solid var(--pencil); border-radius: 10px 7px 10px 6px / 7px 10px 7px 10px; }
+.pick svg { width: 100%; height: auto; display: block; }
+/* 卡里的画和装扮页是同一套线条和颜色，点进去就是那间屋子、那扇门 */
+.pick .sc { stroke: var(--sline); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; fill: none; }
+[data-mode="night"] .pick .gf { stroke: #3f2420; }
+.pick .ground { opacity: 0; }
+.pick .dusk { fill: #33211e; opacity: var(--dusk); transition: opacity .35s; }
+.pick .lamp { opacity: 0; transition: opacity .35s; }
+.pick .hang { transform-origin: 180px 10px; }
+@media (hover: hover) { .pick:hover { transform: translateY(-3px); } .pick:hover .dusk { opacity: 0; } }
+.choose.picked .pick { pointer-events: none; }
+.choose.picked .pick:not(.on) { background: var(--off-card); filter: var(--off); transform: scale(.95); }
+.choose.picked .pick.on { transform: scale(1.06); z-index: 1; box-shadow: 0 0 0 3px var(--ring); }
+.pick.on .dusk { opacity: 0; }
+.pick.on .lamp { opacity: 1; }
+.pick.on .topstar .spinner { animation: spin .8s cubic-bezier(.3, .6, .3, 1); }
+.pick.on .hang { animation: hangsway .6s ease-in-out; }
+@keyframes hangsway { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-4deg); } 68% { transform: rotate(3deg); } }
+.backlink { background: none; border: 0; padding: 6px 0; margin-top: 18px; color: var(--soft); cursor: pointer; font-family: var(--hand); font-size: 17px; text-decoration: underline; text-underline-offset: 4px; }
+
+/* 装扮 */
+.hint { font-family: var(--hand); font-size: 21px; text-align: center; min-height: 2.6em; margin: 10px 0 4px; display: flex; align-items: center; justify-content: center; text-wrap: balance; line-height: 1.3; }
+.stage { position: relative; width: min(100%, 360px); aspect-ratio: 360 / 440; margin: 0 auto; }
+.board { position: absolute; inset: 0; z-index: 2; }
+.board svg { display: block; width: 100%; height: 100%; touch-action: manipulation; cursor: pointer; }
+.lightclip { position: absolute; inset: 0; overflow: hidden; z-index: 1; pointer-events: none; }
+/* 星星转完，信纸从星星那里铺开。边是清楚的两圈，不糊（晨散光），日夜一样。 */
+.light {
+  position: absolute; left: 50.8%; top: 10.7%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%;
+  background: var(--letterpaper); box-shadow: 0 0 0 2.5px rgba(241, 227, 198, .42), 0 0 0 6px rgba(241, 227, 198, .18); transform: scale(0); opacity: 0;
+}
+.stage.glow .light { transform: scale(27); opacity: 1; transition: transform 1.3s cubic-bezier(.5, 0, .6, 1), opacity .2s; }
+
+.topstar:not(.on) { display: none; }
+/* 转和摆都绕星星中心：.spinner 的原点就是星星中心 */
+.topstar .spinner { transform-origin: 0 0; }
+.topstar.ready .spinner { animation: wiggle 1.1s ease-in-out infinite; }
+/* 点一下：转一整圈再落定，不发光 */
+.topstar.lit .spinner { animation: spin .8s cubic-bezier(.3, .6, .3, 1) both; }
+@keyframes spin { 0% { transform: rotate(0) scale(1); } 65% { transform: rotate(330deg) scale(1.12); } 100% { transform: rotate(360deg) scale(1); } }
+@keyframes wiggle { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+.pop { transform-origin: 0 0; animation: pop .35s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+.bell { transform-origin: 180px 109px; }
+.bell.ready { animation: sway 1.6s ease-in-out infinite; }
+.bell.ringing { animation: ring .24s ease-in-out 3; }
+@keyframes sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes ring { 0%, 100% { transform: rotate(-16deg); } 50% { transform: rotate(16deg); } }
+
+/* 挂件盒：一行，左右滑。手机上总露出半个，让人知道后面还有；宽屏一次全摆开。 */
+.tray {
+  display: flex; gap: 4px; width: fit-content; max-width: 100%; margin: 14px auto 6px; padding: 5px 8px; overflow-x: auto; overscroll-behavior-x: contain;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  background: var(--sheet); border: 1.5px solid var(--edge); border-radius: 16px 12px 15px 11px / 11px 15px 12px 16px;
+}
+.tray::-webkit-scrollbar { display: none; }
+.orn {
+  /* 宽和高都直接写成 --o：iPhone 的 Safari 不给按钮用 aspect-ratio，会长成竖的椭圆（晨手机上看到星星和铃铛的圈被挤扁） */
+  --o: clamp(40px, calc((min(100vw, 460px) - 75px) / 6.55), 59px);
+  flex: 0 0 auto; width: var(--o); height: var(--o); padding: 4px; cursor: pointer; background: none;
+  border: 2px solid transparent; border-radius: 50%;
+}
+/* 宽屏可以比文字栏宽，但最多和屏幕一样宽（两边留 16），放不下还是左右滑。挂件多了以后，一排不一定摆得下。 */
+@media (min-width: 700px) { .tray { max-width: calc(100vw - 32px); margin-left: 50%; transform: translateX(-50%); } .orn { --o: 48px; } }
+.orn svg { width: 100%; height: 100%; display: block; }
+.orn[aria-pressed="true"] { border-color: var(--red); background: var(--sheet-on); }
+.orn.special { border-color: var(--gold); animation: nudge 1.2s ease-in-out infinite; }
+.orn[hidden] { display: none; }
+.tray-note { margin: -2px 0 6px; text-align: center; font-size: 14px; color: var(--soft); }
+.tray-note[hidden] { display: none; }
+.tools { display: flex; justify-content: center; gap: 18px; }
+.tools button { background: none; border: 0; cursor: pointer; font-family: var(--hand); font-size: 17px; color: var(--soft); padding: 6px; text-decoration: underline; text-underline-offset: 4px; }
+#s-play .hint { margin-top: 26px; }
+#s-play .tools button { color: var(--ink); }
+
+/* 装扮页的场景：选树就在客厅，选花环就在大门口。只有细轮廓线，颜色留给礼物盒，不抢树和花环。
+   墙和地面铺满整页，家具跟着舞台走（--sy 是舞台顶边的位置，--k 是舞台的缩放，都由 place() 量）。 */
+.scene { --sy: 130px; --k: 1; position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s, background-color .3s; background: var(--grain) var(--paper); }
+body.playing .scene { opacity: 1; visibility: visible; }
+.floor { position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--sy) + 372px * var(--k)); background: var(--grain) var(--ground); border-top: 1.3px solid var(--sline); transition: background-color .3s; }
+.scene[data-kind="wreath"] .floor { top: calc(var(--sy) + 404px * var(--k)); }
+.props { position: absolute; left: calc(50% - 380px * var(--k)); top: calc(var(--sy) - 20px * var(--k)); width: calc(760px * var(--k)); }
+/* 前面的礼物盒，盖在树和门的前面，不挡点击。宽度正好到手机屏幕边。 */
+.front { position: absolute; z-index: 3; left: -6%; width: 112%; top: 70%; pointer-events: none; }
+.props svg, .front svg { display: block; width: 100%; height: auto; stroke: var(--sline); stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; fill: none; }
+[data-mode="night"] .front svg { stroke: #3f2420; }
+/* 收尾：场景跟着光、跟着门板一起褪掉，时间和它们一样长 */
+body.playing .scene.gone { opacity: 0; transition: opacity 1.3s; }
+body.playing .scene.gone[data-kind="wreath"] { transition-duration: .8s; }
+.stage.glow .front, .stage.topaper .front { opacity: 0; transition: opacity .8s; }
+
+/* 花环：门变成信纸 */
+.doorbase { fill: var(--door); stroke: var(--door-edge); }
+.doordetail { stroke: var(--door-line); }
+/* 树脚下那条地平线是信纸上用的，在客厅里藏起来，星光铺开时再显出来 */
+#board .ground { opacity: 0; }
+.stage.glow #board .ground { opacity: .55; transition: opacity 1.3s; }
+.doorbase { transition: fill .8s ease, stroke-opacity .8s ease; }
+.doordetail { transition: opacity .8s ease; }
+.stage.topaper .doorbase { fill: var(--letterpaper); stroke-opacity: .2; }
+.stage.topaper .doordetail { opacity: 0; }
+.fading { opacity: 0; transition: opacity .5s; pointer-events: none; }
+.done-row { display: flex; justify-content: center; margin-top: 10px; }
+.done-row[hidden] { display: none; }
+.tray.solo .orn { --o: 72px; }
+.tray.empty { visibility: hidden; }
+.tools button[hidden] { display: none; }
+.morph { position: fixed; z-index: 20; pointer-events: none; transition: left .9s, top .9s, width .9s, height .9s; transition-timing-function: cubic-bezier(.5, 0, .2, 1); }
+.morph.paper { background: var(--letterpaper); box-shadow: 0 1px 0 rgba(75, 69, 63, .25), 0 10px 24px -14px rgba(75, 69, 63, .5); }
+/* 纸边的旧色在缩放的时候慢慢显出来，换成真信纸时不会跳 */
+.morph.paper::after { content: ""; position: absolute; inset: 0; background: var(--aged), var(--grain); animation: age .9s both; }
+@keyframes age { from { opacity: 0; } }
+.morph svg { width: 100%; height: 100%; display: block; }
+/* 落定以后真信纸已经垫在底下，过渡的纸淡掉，直边慢慢露出毛边和斜纹 */
+.morph.fade { opacity: 0; transition: opacity .35s ease-out; }
+.corner { float: right; width: 112px; height: 108px; margin: -16px -14px 2px 10px; }
+.corner:empty { display: none; }
+.corner svg { width: 100%; height: 100%; display: block; }
+.sheet .l-to, .sheet .l-body, .sheet .l-from, .sheet .edge, .sheet .sprig { transition: opacity .9s; }
+.sheet.blank .l-to, .sheet.blank .l-body, .sheet.blank .l-from, .sheet.blank .edge, .sheet.blank .sprig { opacity: 0; }
+.sheet.blank .corner, .sheet.blank .foot { visibility: hidden; }
+.foot { position: absolute; right: 14px; bottom: 5px; width: 112px; height: 144px; }
+.foot:empty { display: none; }
+.foot svg { width: 100%; height: 100%; display: block; }
+.sheet.tree .l-from { margin-top: 96px !important; padding-right: 122px; }
+
+/* 信 */
+/* 往下让一段，顶上的松枝和彩球整个露出来 */
+.sheet-wrap { position: relative; margin-top: 30px; }
+.sheet {
+  position: relative; isolation: isolate; padding: 46px 26px 38px; min-height: 300px;
+  --hand: var(--letter); --body: var(--letter); font-family: var(--letter); color: var(--pencil);
+  font-size: 24px; line-height: 2;
+}
+/* 纸是单独一层，毛边只描在它身上，字不会跟着抖 */
+.sheet::before {
+  content: ""; position: absolute; inset: 4px -2px -2px; z-index: -1; pointer-events: none;
+  background: var(--aged), var(--grain), var(--letterpaper);
+  filter: url(#deckle) drop-shadow(0 1px 0 rgba(60, 30, 20, .45)) drop-shadow(0 7px 7px rgba(30, 10, 8, .35));
+}
+/* 上边一条红绿斜纹，像航空信封 */
+.edge {
+  position: absolute; left: -1px; right: -1px; top: 0; height: 13px; filter: url(#wob2);
+  background: repeating-linear-gradient(-45deg, #b8493f 0 11px, #f7edd8 11px 19px, #6f8f69 19px 30px, #f7edd8 30px 38px);
+}
+/* 树的结尾，左下角一小枝毛毡冬青，影子是实的 */
+.sprig { display: none; position: absolute; z-index: -1; pointer-events: none; width: 74px; left: 18px; margin-top: 18px; transform: rotate(-14deg); filter: drop-shadow(0 1.5px 0 rgba(60, 30, 20, .35)); }
+.sprig img { display: block; width: 100%; height: auto; }
+.sheet.tree .sprig { display: block; }
+.sheet p { margin: 0; }
+.l-to { font-family: var(--hand); font-size: 30px; font-weight: 700; margin-bottom: 8px !important; }
+/* 横线的间距就是行高（2em），字号变了也对得上。 */
+.l-body {
+  white-space: pre-wrap; overflow-wrap: anywhere;
+  background: linear-gradient(to top, var(--rule) 1px, transparent 1px) 0 -.32em / 100% 2em;
+}
+.l-from { text-align: right; margin-top: 22px !important; font-family: var(--hand); font-size: 28px; }
+/* 喜脉的字画得小，中文要 24px 才像正常写字；英文手写体宽，22px 就够。 */
+:lang(en) .sheet { font-size: 22px; }
+:lang(en) .l-to { font-size: 28px; }
+:lang(en) .l-from { font-size: 25px; }
+/* 信才是主角，下面两个按钮小一点、轻一点。 */
+.after { margin-top: 24px; justify-content: center; gap: 18px; }
+.after .btn { font-size: 17px; padding: 6px 16px; }
+.after .backlink { margin-top: 0; padding: 8px 4px; }
+
+/* 选择页的背景：下雪的小镇。日间燕麦米配砖红线，夜间豆沙配米色线。雪只在这一页下。 */
+.night { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s, background-color .3s; background: var(--grain), linear-gradient(transparent, rgba(255, 226, 206, .11)) var(--paper); }
+.town { position: absolute; left: 0; right: 0; bottom: 0; height: 210px; background: center bottom / 780px 210px repeat-x; transition: opacity .3s; }
+[data-mode="day"] .town.eve, [data-mode="night"] .town.noon { opacity: 0; }
+.flake { position: absolute; top: 0; border-radius: 50%; background: var(--flake); animation: fall linear infinite paused; }
+@keyframes fall { from { transform: translate(0, -4vh); } 50% { transform: translate(14px, 50vh); } to { transform: translate(-6px, 104vh); } }
+body.choosing .night { opacity: 1; visibility: visible; }
+body.choosing .flake { animation-play-state: running; }
+/* 给小镇留出位置，屏幕矮的时候就往下滚，字不压在房子上 */
+body.choosing .wrap { padding-bottom: 192px; }
+#s-gate h1 { margin-top: 40px; }
+/* 收信的人先看到写信的人封好的那个信封。点冬青拆，信封抖一下拆不开，才出现树和花环。 */
+.intro-env { display: block; position: relative; width: min(100%, 340px); aspect-ratio: 347 / 204; margin: 30px auto 10px; padding: 0; border: 0; background: none; cursor: pointer; }
+.intro-env[hidden] { display: none; }
+#gateLede { text-wrap: balance; }
+.ie-front, .ie-flap { position: absolute; left: 0; right: 0; top: 0; }
+.ie-front svg, .ie-flap svg { display: block; width: 100%; height: auto; }
+.ie-patch { position: absolute; left: 50%; top: 58.5%; width: 21%; transform: translate(-50%, -50%); filter: drop-shadow(0 2px 0 rgba(30, 6, 6, .4)); animation: beckon 1.8s ease-in-out infinite; }
+@keyframes beckon { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.07); } }
+.ie-adr { position: absolute; left: 12%; right: 12%; bottom: 3.5%; text-align: center; font-family: var(--letter); font-size: 25px; line-height: 1.5; color: var(--env-ink); text-shadow: 0 1px 0 rgba(30, 6, 6, .55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.intro-env.shake { animation: shake .6s cubic-bezier(.36, .07, .19, .97); }
+.intro-env.shake .ie-patch, .intro-env.away .ie-patch { animation: none; }
+@keyframes shake { 10%, 90% { transform: translateX(-2px) rotate(-.5deg); } 20%, 80% { transform: translateX(4px) rotate(1deg); } 30%, 50%, 70% { transform: translateX(-6px) rotate(-1.6deg); } 40%, 60% { transform: translateX(6px) rotate(1.6deg); } }
+.intro-env.away { opacity: 0; transform: translateY(-10px) scale(.96); transition: opacity .35s, transform .35s; }
+#s-gate[data-step="sealed"] .choose { display: none; }
+.choose.appear { animation: showup .45s both; }
+#s-gate .pick { color: var(--pencil); }
+
+/* 读信的时候，信放在一块红格子桌布上。布跟着页面一起滚。 */
+/* 信纸放在一块素色红毛毡上（从晨的格子绒里取了一块纯红，镜像拼成无缝），和毛毡树、冬青是同一种质感。
+   试过直接用格子绒：真布的大格子和画出来的信纸放在一起很突兀。 */
+.cloth {
+  position: absolute; inset: 0; z-index: -1; overflow: hidden; opacity: 0; pointer-events: none; transition: opacity .3s;
+  background: linear-gradient(var(--cloth-shade), var(--cloth-shade)), url(img/redfelt.webp) 0 0 / 150px auto;
+}
+/* 四页顶上是同一条松枝，压得很淡，字压在上面 */
+.garland { position: absolute; top: 0; left: 0; right: 0; height: 92px; z-index: -1; pointer-events: none; background: center top / 390px 92px repeat-x; opacity: 0; transition: opacity .3s; }
+body.writing .garland, body.choosing .garland, body.playing .garland { opacity: var(--swag); }
+/* 信纸页四周都是毛毡，铅笔松枝在这里显得薄，换成晨用 GPT 生的毛毡松枝（两段松枝中间一个蝴蝶结，和铅笔那条一样的节奏） */
+.garland-felt { position: absolute; top: 0; left: 0; right: 0; height: 65px; z-index: -1; pointer-events: none; background: url(img/garland.webp) center top / 360px 65px repeat-x; opacity: 0; transition: opacity .3s; }
+body.reading .garland-felt { opacity: .8; }
+.garland-felt { filter: saturate(.82); }
+/* 字压在毛毡松枝上，加一道实的小影子，不糊（晨散光） */
+body.reading .brand, body.reading .lang { text-shadow: 0 1.5px 0 rgba(40, 8, 6, .75); }
+body.reading .garland { opacity: 0; }
+.brand, .brand i, .brand .by, .lang, .after .backlink { transition: color .3s, text-shadow .3s; }
+body.reading { background-color: var(--cloth-base); }
+body.reading .cloth { opacity: 1; }
+body.reading, body.reading .cloth, body.reading .garland, body.reading .garland-felt, body.reading .brand, body.reading .brand i, body.reading .brand .by, body.reading .lang { transition-duration: .9s; }
+body.reading .brand, body.reading .lang, body.reading .after .backlink { color: #f6ead2; }
+body.reading .brand i { color: var(--gold); }
+body.reading .brand .by { color: rgba(246, 234, 210, .8); }
+/* 信纸页两种模式一样，切换按钮收起来 */
+.mode { transition: opacity .3s, visibility .3s; }
+/* 写信页不放日夜按钮（晨定）：在 iPhone 上那一页切换很卡，只在选择页、装扮页能换 */
+body.writing .mode { display: none; }
+body.reading .mode { opacity: 0; visibility: hidden; transition-duration: .9s; }
+/* 信纸落下的时候，下面两个按钮先不出来，和字一起浮出来 */
+.after { transition: opacity .9s; }
+#s-letter.landing .after { opacity: 0; visibility: hidden; }
+body.reading .after .btn { background: #f3e6cd; color: #6e2f2c; border-color: #3f1716; }
+
+/* 很窄的手机：标题不换行 */
+@media (max-width: 359px) {
+  .brand { font-size: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flake { top: var(--y); }
+  *, *::before, *::after { animation: none !important; transition-duration: .01s !important; transition-delay: 0s !important; }
+}
+</style>
+</head>
+<body class="writing">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><pattern id="plaid" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#8c3b37"/><path d="M0 5.5H22 M5.5 0V22" stroke="#5c2322" stroke-width="7" opacity=".55"/><path d="M0 15H22 M15 0V22" stroke="#ecd6ae" stroke-width="1.1" opacity=".75"/></pattern></defs>
+  <!-- 挂件的影子：贴在毛毡上，不糊 -->
+  <filter id="osh" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="2" stdDeviation=".8" flood-color="#14200f" flood-opacity=".5"/></filter>
+  <filter id="wob" x="-6%" y="-6%" width="112%" height="112%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/>
+  </filter>
+  <!-- 小东西用的轻一点的抖动、信纸的毛边 -->
+  <filter id="wob2" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="8" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="2"/>
+  </filter>
+  <filter id="deckle" x="-4%" y="-4%" width="108%" height="108%">
+    <feTurbulence type="fractalNoise" baseFrequency=".045 .05" numOctaves="4" seed="5" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+<div class="scene" id="scene" aria-hidden="true"><div class="floor"></div><div class="props" id="props"></div></div>
+<div class="night" aria-hidden="true"><div class="town noon"></div><div class="town eve"></div></div>
+<div class="cloth" aria-hidden="true"></div>
+<div class="garland" id="garland" aria-hidden="true"></div>
+<div class="garland-felt" aria-hidden="true"></div>
+
+<div class="wrap">
+  <header class="top">
+    <span class="brand"><i>*</i> <span data-t="brand">圣诞来信</span><em class="by">by CAFIG</em></span>
+    <span class="corner-btns">
+      <button class="mode" id="mode" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path class="moon" d="M19.6 14.6 C13.4 17.4 7.2 11.6 9.7 4.1 C4.6 5.9 2.6 11.5 5 15.9 C8 21.4 16.2 21.2 19.6 14.6 Z M17 4.4 v3.4 M15.3 6.1 h3.4"/>
+          <path class="sun" d="M12.2 7.6 C15 7.5 16.6 9.6 16.4 12.2 C16.2 14.9 14 16.5 11.7 16.3 C9 16.1 7.5 14 7.7 11.7 C7.9 9.3 9.7 7.7 12.2 7.6 Z M12 2.2 V4.6 M12 19.5 V21.9 M2.2 12.1 H4.5 M19.6 11.9 H21.9 M5 5.2 L6.6 6.8 M17.4 17.3 L19 18.9 M18.9 5 L17.3 6.7 M6.7 17.4 L5.1 19"/>
+        </svg>
+      </button>
+      <button class="lang" id="lang" type="button">English</button>
+    </span>
+  </header>
+
+  <!-- 1 写信 -->
+  <section class="screen" id="s-home" data-state="write">
+    <h1 id="homeTitle" data-t="homeTitle">写封信，让 TA 装扮完再拆</h1>
+    <p class="lede" data-t="homeLede">对方挂好一棵树或一个花环，信才会打开。</p>
+    <form class="desk" id="form" autocomplete="off">
+      <div class="env-back" id="envBack" aria-hidden="true"></div>
+      <div class="slot" id="slot"><div class="wp" id="wp">
+        <div class="sheet">
+          <span class="edge" aria-hidden="true"></span>
+          <label class="ln"><span data-t="fTo">写给</span><input id="f-to" maxlength="24" autocomplete="off" enterkeyhint="next"></label>
+          <div class="grow" id="grow"><textarea id="f-body" maxlength="600" rows="5" aria-label="信"></textarea></div>
+          <div class="ft"><span id="count">0 / 600</span><label class="ln"><span data-t="fFrom">署名</span><input id="f-from" maxlength="24" autocomplete="off" enterkeyhint="done"></label></div>
+        </div>
+      </div></div>
+      <div class="env" id="env">
+        <div id="envFront" aria-hidden="true"></div>
+        <button class="sealbtn" type="submit" id="sealBtn"><span class="wax" aria-hidden="true"></span><span data-t="make">封好，生成链接</span></button>
+        <div class="env-flap" id="envFlap" aria-hidden="true"></div>
+        <p class="adr" id="adr"></p>
+        <div class="stamp" id="stamp" aria-hidden="true"><span class="wax"></span></div>
+      </div>
+    </form>
+    <div class="sent">
+      <input id="link" readonly aria-label="link">
+      <button class="btn" type="button" id="copy" data-t="copy">复制链接</button>
+      <span class="note" id="copied" role="status"></span>
+    </div>
+    <div class="links">
+      <button class="backlink" type="button" id="reopen" data-t="reopen">拆开再改改</button>
+      <button class="backlink" type="button" id="preview" data-t="preview">先看看对方会看到什么</button>
+    </div>
+    <ul class="note tips">
+      <li data-t="n1">信就写在这条链接里，我们这边什么都不存。</li>
+      <li data-t="n2">链接发出去以后改不了，想改就重新生成一条。</li>
+      <li data-t="n3">拿到链接的人都能打开，别写密码这类东西。</li>
+    </ul>
+  </section>
+
+  <!-- 2 选 -->
+  <section class="screen" id="s-gate" hidden>
+    <h1 id="gateTitle"></h1>
+    <p class="lede" id="gateLede"></p>
+    <button class="intro-env" type="button" id="introEnv" hidden><span class="ie-front"></span><span class="ie-flap"></span><img class="ie-patch" src="img/patch.webp" alt=""><span class="ie-adr" id="introAdr"></span></button>
+    <div class="choose" id="choose">
+      <button class="pick" type="button" data-kind="tree"><span id="pickTree"></span><span data-t="tree">圣诞树</span></button>
+      <button class="pick" type="button" data-kind="wreath"><span id="pickWreath"></span><span data-t="wreath">花环</span></button>
+    </div>
+    <button class="backlink" type="button" id="toHome" hidden data-t="backHome">← 回去改信</button>
+  </section>
+
+  <!-- 3 装扮 -->
+  <section class="screen" id="s-play" hidden>
+    <p class="hint" id="hint" role="status"></p>
+    <div class="stage" id="stage">
+      <div class="lightclip"><div class="light"></div></div>
+      <div class="board" id="board"></div>
+      <div class="front" id="front" aria-hidden="true"></div>
+    </div>
+    <div class="tray" id="tray"></div>
+    <p class="tray-note" id="trayNote" data-t="untap">挂错了？再点一下挂好的，就取下来</p>
+    <div class="done-row" id="doneRow" hidden><button class="btn" type="button" id="doneBtn" data-t="doneBtn">挂好了</button></div>
+    <div class="tools" id="tools">
+      <button type="button" id="undo" data-t="undo">取下最后一个</button>
+      <button type="button" id="swap" data-t="swap">换一样装扮</button>
+    </div>
+  </section>
+
+  <!-- 4 信 -->
+  <section class="screen" id="s-letter" hidden>
+    <div class="sheet-wrap" id="sheetWrap">
+      <article class="sheet" id="sheet">
+        <span class="corner" id="corner"></span>
+        <span class="edge" aria-hidden="true"></span>
+        <p class="l-to"></p>
+        <div class="l-body"></div>
+        <span class="sprig" id="sprig" aria-hidden="true"></span>
+        <p class="l-from"></p>
+        <span class="foot" id="foot"></span>
+      </article>
+    </div>
+    <div class="row after">
+      <button class="btn" type="button" id="writeOne" data-t="writeOne">我也写一封</button>
+      <button class="backlink" type="button" id="again" data-t="again">再装扮一次</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const NS = 'http://www.w3.org/2000/svg';
+  const INK = '#4b453f', DG = '#4f6b4a';
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const K = reduced ? 0.05 : 1;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms * K));
+  const MIN = 5, MAX = 30;
+
+  /* ---------- 文案 ---------- */
+  const T = {
+    zh: {
+      toDay: '换成日间', toNight: '换成夜间',
+      brand: '圣诞来信', homeTitle: '写封信，让 TA 装扮完再拆', sentTitle: '封好了，寄给 TA 吧',
+      homeLede: '对方挂好一棵树或一个花环，信才会打开。',
+      fTo: '写给', fBody: '信', fFrom: '署名', make: '封好，生成链接', reopen: '拆开再改改', adr: '给 {n}', preview: '先看看对方会看到什么',
+      copy: '复制链接', copied: '复制好了', copyFail: '没复制上，长按上面的链接手动复制',
+      n1: '信就写在这条链接里，我们这边什么都不存。', n2: '链接发出去以后改不了，想改就重新生成一条。',
+      n3: '拿到链接的人都能打开，别写密码这类东西。',
+      gateFrom: '{n} 给你寄来一封信', gateAnon: '有人给你寄来一封信', gateLede: '装扮好一样，信就会打开。选一个吧。',
+      introLede: '点一下冬青，拆开看看。', introTight: '封得太紧了，拆不开……先帮 {n} 装扮一样东西吧。', introTightAnon: '封得太紧了，拆不开……先装扮一样东西吧。', introAria: '拆信',
+      tree: '圣诞树', wreath: '花环', backHome: '← 回去改信', undo: '取下最后一个', swap: '换一样装扮',
+      hTree: '选一个挂件，再点树上想挂的地方', hWreath: '选一个挂件，再点花环上想挂的地方',
+      hMore: '再挂 {n} 个', hMissTree: '挂在树上才行', hMissWreath: '挂在花环上才行', hFull: '挂满了',
+      hWreathReady: '还想挂就继续，好了点「挂好了」', hSeal: '把铃铛挂上去', hBell: '点一下铃铛', hSealTree: '把星星放到树顶', hStar: '点一下星星', doneBtn: '挂好了',
+      hLit: '星星转了一圈', hRing: '叮铃——', 
+      untap: '挂错了？再点一下挂好的，就取下来', writeOne: '我也写一封', again: '再装扮一次',
+      to: '{n}：', bad: '这条链接不完整，信读不出来。', empty: '信还是空的，先写两句吧。', other: 'English',
+      sTo: '小满', sFrom: '阿树',
+      sBody: '今年过得很快。\n十二月你说想看雪，结果一整个冬天都没下。\n这封信先替雪到了。\n圣诞快乐，记得吃苹果。'
+    },
+    en: {
+      toDay: 'Switch to day', toNight: 'Switch to night',
+      brand: 'A Christmas letter', homeTitle: 'Write a letter they decorate to open', sentTitle: 'Sealed. Now send it',
+      homeLede: 'It opens once their tree or wreath is done.',
+      fTo: 'To', fBody: 'Letter', fFrom: 'From', make: 'Seal it, get the link', reopen: 'Open and edit', adr: 'To {n}', preview: 'See what they will see',
+      copy: 'Copy link', copied: 'Copied', copyFail: 'Could not copy. Press and hold the link above to copy it.',
+      n1: 'The letter lives inside this link. Nothing is stored on our side.', n2: 'A link cannot be edited once sent. Make a new one to change it.',
+      n3: 'Anyone with the link can open it, so leave out passwords and the like.',
+      gateFrom: '{n} sent you a letter', gateAnon: 'Someone sent you a letter', gateLede: 'Decorate one of these and it opens. Pick one.',
+      introLede: 'Tap the holly to open it.', introTight: 'It is sealed tight… Decorate something for {n} first.', introTightAnon: 'It is sealed tight… Decorate something first.', introAria: 'Open the letter',
+      tree: 'Tree', wreath: 'Wreath', backHome: '← Back to the letter', undo: 'Take the last one off', swap: 'Pick the other one',
+      hTree: 'Pick an ornament, then tap the tree', hWreath: 'Pick an ornament, then tap the wreath',
+      hMore: '{n} more to go', hMissTree: 'It has to go on the tree', hMissWreath: 'It has to go on the wreath', hFull: 'No room left',
+      hWreathReady: 'Add more if you like, then tap All done', hSeal: 'Now hang the bell', hBell: 'Tap the bell', hSealTree: 'Now put the star on top', hStar: 'Tap the star', doneBtn: 'All done',
+      hLit: 'Round and round it goes', hRing: 'Ding—', 
+      untap: 'Wrong spot? Tap it again to take it off.', writeOne: 'Write one too', again: 'Decorate again',
+      to: 'Dear {n},', bad: 'This link is incomplete, so the letter cannot be read.', empty: 'The letter is still empty. Write a line or two first.', other: '中文',
+      sTo: 'Mina', sFrom: 'Theo',
+      sBody: 'This year went by fast.\nYou said you wanted snow in December, and it never came.\nSo this letter is arriving in its place.\nMerry Christmas. Eat something warm.'
+    }
+  };
+  let lang = (navigator.language || 'zh').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  const t = (k, n) => (T[lang][k] || k).replace('{n}', n == null ? '' : n);
+
+  /* ---------- 小工具 ---------- */
+  function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
+  const f1 = (n) => Math.round(n * 10) / 10;
+  /* ---------- 挂件 ---------- */
+  /* 毛毡挂件是晨用 GPT 生的，切好放在一张图里（img/orn.webp，每格 160）。树顶的星星和花环的铃铛在 img/special.webp（每格 240）。 */
+  const cell = (src, n, col, row, size, w, h) => '<svg x="' + (-size / 2) + '" y="' + (-size / 2) + '" width="' + size + '" height="' + size + '" viewBox="' + col * n + ' ' + row * n + ' ' + n + ' ' + n + '"><image href="' + src + '" width="' + w + '" height="' + h + '"/></svg>';
+  const SPRITE = { ball: [0, 0], ginger: [1, 0], cane: [2, 0], sock: [3, 0], bow: [4, 0], flake: [0, 1], star: [1, 1], cone: [2, 1], bulb: [3, 1], mitten: [4, 1], holly: [0, 2], snowman: [1, 2], robin: [2, 2], gift: [3, 2], reindeer: [4, 2], house: [0, 3], cocoa: [1, 3] };
+  const ORN = {};
+  Object.keys(SPRITE).forEach((k) => { ORN[k] = cell('img/orn.webp', 160, SPRITE[k][0], SPRITE[k][1], 40, 800, 640); });
+  ORN.tstar = cell('img/special.webp', 240, 0, 0, 40, 480, 240);
+  ORN.bell = cell('img/special.webp', 240, 1, 0, 40, 480, 240);
+  const TRAY = ['ball', 'ginger', 'snowman', 'cane', 'robin', 'sock', 'bow', 'gift', 'flake', 'reindeer', 'star', 'bulb', 'house', 'cone', 'cocoa', 'mitten', 'holly'];
+
+  /* ---------- 树 ---------- */
+  /* 毛毡树放在 (60, 40)，宽 240 高 361。TREE_ROWS 是从图上量的：y 从 46 起每 6 一行，每行树叶的左右边。 */
+  const TREE_ROWS = '174 192 169 196 166 200 162 203 159 206 155 210 150 215 144 221 138 228 131 236 124 242 118 247 114 250 114 250 116 247 123 239 129 231 125 234 120 239 115 245 107 252 101 260 95 265 92 268 91 268 93 265 100 259 107 248 104 252 100 256 95 261 89 268 83 275 77 279 73 282 72 283 74 281 81 275 93 263 89 266 85 271 80 277 75 284 69 290 65 295 63 297 62 297 65 296 71 288 85 270'.split(' ').map(Number);
+  const treeRow = (y) => { const i = Math.round((y - 46) / 6); return i >= 0 && i * 2 < TREE_ROWS.length ? [TREE_ROWS[i * 2], TREE_ROWS[i * 2 + 1]] : null; };
+  const STAR = { x: 183, y: 47 };
+  function drawTree(withStar) {
+    let s = '<path class="ground" d="M40 402 q70 -6 140 -2 t140 1" fill="none" stroke="' + INK + '" stroke-width="1.3" stroke-linecap="round" opacity=".55"/>';
+    s += '<image href="img/tree.webp" x="60" y="40" width="240" height="361"/><g id="orns" filter="url(#osh)"></g>';
+    s += '<g class="topstar' + (withStar ? ' on' : '') + '" id="topstar"><g transform="translate(' + STAR.x + ' ' + STAR.y + ')"><g class="spinner">' + cell('img/special.webp', 240, 0, 0, 56, 480, 240) + '</g></g><circle cx="' + STAR.x + '" cy="' + STAR.y + '" r="30" fill="transparent"/></g>';
+    return s;
+  }
+  /* 点在树叶上才算，离边留一点，树顶留给星星，树干不算 */
+  const okTree = (x, y) => { if (y < 70 || y > 336) return false; const r = treeRow(y); return !!r && x >= r[0] + 6 && x <= r[1] - 6; };
+
+  /* ---------- 花环和门 ---------- */
+  const WC = { x: 180, y: 165 };
+  function drawWreath(bare) {
+    let s = '<g filter="url(#wob)">';
+    if (!bare) {
+      s += '<rect class="doorbase" x="50" y="34" width="260" height="370" stroke="' + INK + '" stroke-width="1.4"/>';
+      s += '<g class="doordetail" fill="none" stroke-width="1.4"><rect x="70" y="52" width="220" height="228"/><rect x="70" y="300" width="220" height="86"/><circle cx="298" cy="290" r="6" fill="#d8b24a" stroke="#8a6c2a" stroke-width="1.1"/></g>';
+    }
+    /* 毛毡花环，中心在 WC，宽 236 高 230。门还是铅笔线画的。 */
+    s += '</g><image href="img/wreath.webp" x="62" y="50" width="236" height="230"/><g id="orns" filter="url(#osh)"></g><g id="bellSlot"></g>';
+    return s;
+  }
+  /* 毛毡花环的叶子在离中心 50 到 116 之间（从图上量的），离边留一点 */
+  const okWreath = (x, y) => { const d = Math.hypot(x - WC.x, y - WC.y); return d >= 60 && d <= 102; };
+
+  /* ---------- 信纸和桌布上的点缀 ---------- */
+  /* 一段松枝：沿着折线往两边撒松针，同一种绿并成一条路径 */
+  function pine(r, pts, dens, len, greens) {
+    const d = greens.map(() => '');
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], ang = Math.atan2(y1 - y0, x1 - x0), n = Math.floor(Math.hypot(x1 - x0, y1 - y0) * dens);
+      for (let k = 0; k < n; k++) {
+        const u = k / n, a = ang + (r() < .5 ? -1 : 1) * (.35 + r() * .8), l = len * (.65 + r() * .45);
+        d[Math.floor(r() * greens.length)] += 'M' + f1(x0 + (x1 - x0) * u) + ' ' + f1(y0 + (y1 - y0) * u) + 'l' + f1(l * Math.cos(a)) + ' ' + f1(l * Math.sin(a));
+      }
+    }
+    return '<g fill="none" stroke-width="1.5" stroke-linecap="round">' + d.map((x, i) => '<path d="' + x + '" stroke="' + greens[i] + '"/>').join('') + '</g>';
+  }
+  const berry = (x, y, n, fill, line) => [[0, 0], [6.5, 2], [2.5, 6.5]].slice(0, n).map(([a, b]) => '<circle cx="' + f1(x + a) + '" cy="' + f1(y + b) + '" r="3.7" fill="' + fill + '" stroke="' + line + '" stroke-width=".9"/>').join('');
+
+  /* 桌布顶上的松枝：颜色先调灰，再整体压淡。390 宽一段，左右能接上，宽屏就一直重复。 */
+  function drawGarland() {
+    const r = rng(12), g = ['#7b8867', '#68775a', '#8d9875', '#56654c'], line = '#3f2522';
+    const swag = (x0, x1) => Array.from({ length: 13 }, (_, i) => { const u = i / 12; return [x0 + (x1 - x0) * u, 12 + 104 * u * (1 - u)]; });
+    let s = '';
+    [swag(0, 195), swag(195, 390)].forEach((p) => {
+      s += pine(r, p, 1.5, 13, g);
+      [[3, '#b99f66', 14], [6, '#a8574b', 22], [9, '#cdbb98', 14]].forEach(([i, fill, h]) => {
+        const [x, y] = p[i];
+        s += '<path d="M' + f1(x) + ' ' + f1(y) + ' v' + h + '" stroke="' + line + '" stroke-width=".9"/><rect x="' + f1(x - 2) + '" y="' + f1(y + h - 2) + '" width="4" height="3.4" fill="#a58a52"/><circle cx="' + f1(x) + '" cy="' + f1(y + h + 8) + '" r="7" fill="' + fill + '" stroke="' + line + '" stroke-width=".9"/>';
+      });
+      s += berry(p[4][0] + 6, p[4][1] - 3, 3, '#a8574b', line) + berry(p[8][0] - 5, p[8][1] - 5, 3, '#a8574b', line);
+    });
+    s += '<g transform="translate(195 13)" fill="#a8574b" stroke="' + line + '" stroke-width="1.1" stroke-linejoin="round"><path d="M-2 3 L-11 25 L-6 22 L-3 27 L1 5 Z M2 3 L11 25 L6 22 L3 27 L-1 5 Z"/><path d="M0 0 C-9 -11 -22 -10 -21 0 C-21 9 -9 8 0 0 Z M0 0 C9 -11 22 -10 21 0 C21 9 9 8 0 0 Z"/><circle r="4.4"/></g>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="390" height="92" viewBox="0 0 390 92">' + s + '</svg>';
+  }
+  $('#sprig').innerHTML = '<img src="img/holly.webp" alt="">';
+  $('#garland').style.backgroundImage = 'url("data:image/svg+xml,' + encodeURIComponent(drawGarland()) + '")';
+
+  /* ---------- 选择页 ---------- */
+  const svgURL = (svg) => 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+  const box = (x, y, w, h, fill, more) => '<rect x="' + f1(x) + '" y="' + f1(y) + '" width="' + f1(w) + '" height="' + f1(h) + '" fill="' + fill + '"' + (more || '') + '/>';
+  function fir(x, y, h, fill, line, snow) {
+    const w = h * .32;
+    let s = '';
+    [[.62, 1, 1], [.3, .72, .78], [0, .42, .54]].forEach(([a, b, k]) => {
+      const t = y - h + h * a, u = y - h + h * b, m = t + (u - t) * .45, v = w * k;
+      s += '<path d="M' + f1(x) + ' ' + f1(t) + ' L' + f1(x + v) + ' ' + f1(u) + ' H' + f1(x - v) + ' Z" fill="' + fill + '" stroke="' + line + '" stroke-width="1" stroke-linejoin="round"/>';
+      if (snow) s += '<path d="M' + f1(x) + ' ' + f1(t) + ' L' + f1(x + v * .45) + ' ' + f1(m) + ' L' + f1(x + v * .12) + ' ' + f1(m - h * .03) + ' L' + f1(x - v * .1) + ' ' + f1(m + h * .02) + ' L' + f1(x - v * .45) + ' ' + f1(m) + ' Z" fill="#efe8d8"/>';
+    });
+    return s;
+  }
+  /* 小镇是细轮廓线，只有房子点一点颜色。780 宽一段，左右接得上，手机上看到的是中间那半段。 */
+  const TOWN = {
+    day: { line: '#a9564b', win: '#eecb74', far: '#f2e6d1', mid: '#f4e9d6', near: '#f6eddc', wall: ['#d9a394', '#e2c38e', '#cf9384', '#c9c8a4'] },
+    night: { line: '#ecdabd', win: '#f0cd7c', far: '#765047', mid: '#704b43', near: '#67433c', wall: ['#a4604f', '#b48f63', '#95503f', '#8a8768'] }
+  };
+  function drawTown({ line, win, far, mid, near, wall }) {
+    const house = (x, y, w, h, c, roof) => {
+      const top = y - h, l = x - w / 2, cx = x + w * .22;
+      let s = '<path d="M' + f1(cx) + ' ' + f1(top - roof * .35) + ' V' + f1(top - roof - 5) + ' h6 V' + f1(top - roof * .1) + ' Z" fill="' + wall[c] + '"/><path d="M' + f1(cx + 3) + ' ' + f1(top - roof - 9) + ' c-6 -6 5 -8 0 -15 c-4 -5 3 -7 2 -11" fill="none" stroke-width="1.1" opacity=".75"/>';
+      s += '<path d="M' + f1(l) + ' ' + f1(y + 14) + ' V' + f1(top) + ' L' + f1(x) + ' ' + f1(top - roof) + ' L' + f1(l + w) + ' ' + f1(top) + ' V' + f1(y + 14) + ' Z" fill="' + wall[c] + '"/>';
+      const eave = top + 12 * roof / w;
+      s += '<path d="M' + f1(l - 6) + ' ' + f1(eave) + ' L' + f1(x) + ' ' + f1(top - roof) + ' L' + f1(l + w + 6) + ' ' + f1(eave) + '" fill="none" stroke-width="3"/>';
+      const pane = (a, b) => box(a, b, 8, 9, win, ' stroke-width="1"');
+      return s + pane(l + w * .16, top + h * .28) + (w > 32 ? pane(l + w * .62, top + h * .28) : '') + '<path d="M' + f1(w > 32 ? x - 4 : x + 2) + ' ' + f1(y + 8) + ' V' + f1(y - 10) + ' h8 V' + f1(y + 8) + '" fill="none" stroke-width="1"/>';
+    };
+    let s = '<svg xmlns="http://www.w3.org/2000/svg" width="780" height="210" viewBox="0 0 780 210"><filter id="w" x="-2%" y="-5%" width="104%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"/></filter><g stroke="' + line + '" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">';
+    const hill = (d, fill) => '<path d="' + d + ' V214 H-4 V92 Z" fill="' + fill + '" stroke="none"/><path d="' + d + '" fill="none"/>';
+    const firs = (a, fill) => a.map(([x, y, h]) => fir(x, y, h, fill, line)).join('');
+    s += hill('M0 92 C90 92 120 58 210 64 S380 104 470 92 S640 56 700 74 S760 92 780 92', far) + '<g filter="url(#w)">' + firs([[36, 92, 26], [52, 92, 34], [160, 76, 28], [176, 72, 36], [192, 70, 24], [395, 98, 30], [410, 100, 22], [596, 82, 30], [612, 78, 24], [740, 92, 30]], far);
+    s += house(70, 126, 40, 22, 0, 17) + house(128, 120, 32, 20, 1, 15) + house(236, 114, 42, 24, 2, 19);
+    /* 小教堂 */
+    s += '<path d="M286 130 V78 L299 40 L312 78 V130 Z" fill="' + wall[3] + '"/><path d="M282 87 L299 40 L316 87" fill="none" stroke-width="2.8"/><path d="M299 39 V27 M295 31 h8"/><circle cx="299" cy="86" r="4.6" fill="' + win + '"/><path d="M294 122 V107 a5 5 0 0 1 10 0 V122 Z" fill="' + win + '"/>';
+    s += house(346, 124, 36, 22, 1, 16) + house(440, 134, 46, 26, 3, 20) + house(502, 130, 38, 22, 0, 17) + house(556, 126, 30, 20, 1, 14) + house(650, 120, 40, 22, 2, 17) + house(712, 122, 30, 20, 3, 15) + '</g>';
+    s += hill('M0 128 C80 128 140 104 240 112 S420 146 520 130 S700 112 730 122 S765 128 780 128', mid) + '<g filter="url(#w)">' + firs([[18, 156, 40], [100, 148, 34], [196, 142, 44], [214, 146, 32], [268, 148, 30], [388, 160, 48], [404, 164, 34], [472, 164, 32], [590, 152, 46], [608, 156, 32], [690, 150, 38], [752, 156, 34]], mid) + '</g>';
+    s += hill('M0 170 C100 170 160 150 270 156 S470 186 570 172 S740 170 780 170', near);
+    return s + '<path d="M60 188 q20 -6 40 0 M240 178 q26 -7 50 1 M336 196 q16 -5 32 0 M440 200 q22 -6 44 0 M610 190 q20 -5 38 0" fill="none" stroke-width="1.1" opacity=".7"/></g></svg>';
+  }
+  function drawFlakes() {
+    const r = rng(21); let s = '';
+    for (let i = 0; i < 34; i++) { const d = 9 + r() * 9, z = f1(2 + r() * 3); s += '<i class="flake" style="left:' + f1(r() * 100) + '%;--y:' + f1(r() * 80) + '%;width:' + z + 'px;height:' + z + 'px;opacity:' + f1(.5 + r() * .45) + ';animation-duration:' + f1(d) + 's;animation-delay:-' + f1(r() * d) + 's"></i>'; }
+    return s;
+  }
+  $('.town.noon').style.backgroundImage = svgURL(drawTown(TOWN.day));
+  $('.town.eve').style.backgroundImage = svgURL(drawTown(TOWN.night));
+  $('.town.eve').insertAdjacentHTML('afterend', drawFlakes());
+
+  /* ---------- 装扮页的场景 ---------- */
+  /* 坐标和舞台一样（360 × 440），手机上看得到 x 从 -21 到 381。颜色都是 CSS 变量，日夜切换不用重画。 */
+  const vr = (n) => 'style="fill:var(--' + n + ')"';
+  const drawWindow = () => '<rect x="4" y="30" width="82" height="112" ' + vr('trim') + '/><rect x="12" y="38" width="66" height="96" ' + vr('glass') + '/><circle cx="29" cy="59" r="8.5" stroke="none" ' + vr('moon') + '/>' +
+    '<path d="M12 116 Q32 102 50 110 T78 106 V134 H12 Z" ' + vr('ground') + '/><path d="M58 88 L67 112 H49 Z" ' + vr('g2') + '/><path d="M45 38 V134 M12 84 H78"/><rect x="-2" y="142" width="94" height="8" ' + vr('trim') + '/>';
+  const drawLantern = (glass) => '<path d="M354 108 V120"/><path d="M338 134 L354 120 L370 134 Z" ' + vr('trim') + '/><path d="M342 134 H366 L362 172 H346 Z" ' + vr(glass) + '/><path d="M342 172 H366 V178 H342 Z" ' + vr('trim') + '/>';
+  const drawPot = () => [[290, 374, 34], [262, 330, 27], [238, 290, 18]].map(([a, b, w]) => '<path d="M2 ' + a + ' L' + (2 + w) + ' ' + b + ' H' + (2 - w) + ' Z" ' + vr('g2') + '/>').join('') + '<path d="M-20 374 H24 L18 414 H-14 Z" ' + vr('g0') + '/>';
+  /* 客厅：一扇窗、一块地毯 */
+  const drawParlor = () => drawWindow() + '<ellipse cx="180" cy="402" rx="150" ry="19" ' + vr('rug') + '/>';
+  /* 大门口：门框、门楣上的雪、一盏壁灯、一盆小松树 */
+  const drawStep = () => '<rect x="38" y="22" width="284" height="382" ' + vr('trim') + '/><path d="M28 22 Q34 6 62 10 T122 8 T182 10 T242 8 T300 9 Q328 7 332 22 Z" ' + vr('g3') + '/><circle cx="354" cy="152" r="40" stroke="none" ' + vr('halo') + '/>' + drawLantern('lit') + drawPot();
+  /* 礼物盒：盒身、盒盖、一条丝带、蝴蝶结 */
+  function gift(x, y, w, h, c, rib) {
+    const lid = Math.max(9, h * .2), mx = x + w / 2, rw = Math.max(6, w * .13), q = Math.min(13, w * .28);
+    return '<rect x="' + x + '" y="' + f1(y + lid) + '" width="' + w + '" height="' + f1(h - lid) + '" ' + vr(c) + '/><rect x="' + (x - 2.5) + '" y="' + y + '" width="' + (w + 5) + '" height="' + f1(lid) + '" ' + vr(c) + '/><rect x="' + f1(mx - rw / 2) + '" y="' + y + '" width="' + f1(rw) + '" height="' + h + '" ' + vr(rib) + '/>' +
+      '<path d="M' + mx + ' ' + y + ' C' + f1(mx - q * .6) + ' ' + f1(y - q) + ' ' + f1(mx - q * 1.5) + ' ' + f1(y - q * .7) + ' ' + f1(mx - q * 1.2) + ' ' + (y - 1) + ' Z M' + mx + ' ' + y + ' C' + f1(mx + q * .6) + ' ' + f1(y - q) + ' ' + f1(mx + q * 1.5) + ' ' + f1(y - q * .7) + ' ' + f1(mx + q * 1.2) + ' ' + (y - 1) + ' Z" ' + vr(rib) + '/>';
+  }
+  const GIFTS = {
+    tree: [[2, 358, 58, 56, 'g0', 'g3'], [52, 388, 40, 34, 'g1', 'g0'], [300, 364, 52, 52, 'g2', 'g3']],
+    wreath: [[318, 368, 48, 48, 'g0', 'g3'], [290, 392, 36, 32, 'g1', 'g0']]
+  };
+  const scene = $('#scene');
+  function setScene(kind) {
+    scene.classList.remove('gone'); scene.dataset.kind = kind;
+    $('#props').innerHTML = '<svg viewBox="-200 -20 760 470"><g filter="url(#wob2)">' + (kind === 'tree' ? drawParlor() : drawStep()) + '</g></svg>';
+    $('#front').innerHTML = '<svg viewBox="-21.6 308 403.2 132"><g filter="url(#wob2)">' + GIFTS[kind].map((g) => gift.apply(null, g)).join('') + '</g></svg>';
+  }
+  /* 舞台在哪儿、多大，地面和家具就跟到哪儿 */
+  function place() {
+    const r = $('#stage').getBoundingClientRect(); if (!r.width) return;
+    scene.style.setProperty('--sy', f1(r.top + window.scrollY) + 'px'); scene.style.setProperty('--k', (r.width / 360).toFixed(4));
+  }
+  window.addEventListener('resize', place);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+  if (window.ResizeObserver) new ResizeObserver(place).observe($('#hint'));
+
+  /* ---------- 状态 ---------- */
+  const S = { letter: null, previewing: false, kind: null, sel: 'ball', placed: [], phase: 'decor', bell: false, sealed: false, run: 0 };
+  const stage = $('#stage'), board = $('#board'), hintEl = $('#hint'), tray = $('#tray');
+  let hintTimer = 0;
+  function hint(k, n, flash) {
+    clearTimeout(hintTimer); hintEl.textContent = t(k, n);
+    if (flash) hintTimer = setTimeout(steady, 1300);
+  }
+  function steady() {
+    if (S.phase !== 'decor') return;
+    const n = S.placed.length;
+    if (n === 0) hint(S.kind === 'tree' ? 'hTree' : 'hWreath');
+    else if (n < MIN) hint('hMore', MIN - n);
+    else if (!S.sealed) hint('hWreathReady');
+    else if (S.kind === 'tree') hint(S.bell ? 'hStar' : 'hSealTree');
+    else hint(S.bell ? 'hBell' : 'hSeal');
+  }
+  /* 收信人打开链接时，标签页（和在微信里打开后转发出去）的标题写着是谁寄来的。写信、预览时还是「圣诞来信」 */
+  function pageTitle() {
+    const L = S.letter;
+    document.title = L && !S.previewing ? (L.f ? t('gateFrom', L.f) : t('gateAnon')) + ' · ' + t('brand') : t('brand');
+  }
+  function show(id) {
+    document.querySelectorAll('.screen').forEach((el) => { el.hidden = el.id !== id; });
+    pageTitle();
+    document.body.classList.toggle('writing', id === 's-home');
+    if (id === 's-home') ensureEnvelope();
+    document.body.classList.toggle('reading', id === 's-letter');
+    document.body.classList.toggle('choosing', id === 's-gate');
+    document.body.classList.toggle('playing', id === 's-play');
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- 声音 ---------- */
+  let AC;
+  function chime(f) {
+    try {
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state === 'suspended') AC.resume();
+      const t0 = AC.currentTime;
+      [1, 2.01, 2.99].forEach((m, i) => {
+        const o = AC.createOscillator(), g = AC.createGain();
+        o.type = 'sine'; o.frequency.value = f * m;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime([.16, .06, .025][i], t0 + .01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.5 / (i + 1));
+        o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + 1.6);
+      });
+    } catch (e) { /* 没声音也能玩 */ }
+  }
+
+  /* ---------- 装扮 ---------- */
+  function buildTray() {
+    tray.innerHTML = ''; tray.scrollLeft = 0;
+    TRAY.concat(S.kind === 'tree' ? 'tstar' : 'bell').forEach((k) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'orn'; b.dataset.k = k; b.setAttribute('aria-label', k);
+      b.innerHTML = '<svg viewBox="-20 -20 40 40">' + ORN[k] + '</svg>';
+      if (k === 'bell' || k === 'tstar') { b.hidden = true; b.classList.add('special'); b.id = 'lastBtn'; }
+      else b.setAttribute('aria-pressed', String(k === S.sel));
+      tray.appendChild(b);
+    });
+  }
+  /* 电脑上用鼠标滚轮也能横着滑挂件盒 */
+  tray.addEventListener('wheel', (e) => {
+    if (tray.scrollWidth <= tray.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    e.preventDefault(); tray.scrollLeft += e.deltaY;
+  }, { passive: false });
+  tray.addEventListener('click', (e) => {
+    const b = e.target.closest('.orn'); if (!b || S.phase !== 'decor') return;
+    if (b.classList.contains('special')) { if (S.sealed && !S.bell) hangLast(); return; }
+    S.sel = b.dataset.k;
+    tray.querySelectorAll('.orn[aria-pressed]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    /* 点到露出半个的，就往中间挪一点，把后面的也带出来 */
+    const to = b.offsetLeft + b.offsetWidth / 2 - tray.clientWidth / 2;
+    if (tray.scrollWidth > tray.clientWidth) tray.scrollTo({ left: to, behavior: reduced ? 'auto' : 'smooth' });
+  });
+
+  function startPlay(kind) {
+    S.run++; S.kind = kind; S.placed = []; S.phase = 'decor'; S.bell = false; S.sealed = false; S.sel = 'ball';
+    tray.classList.remove('solo', 'fading', 'empty'); $('#trayNote').hidden = false; $('#tools').classList.remove('fading'); $('#undo').hidden = false; $('#doneRow').hidden = true;
+    stage.className = 'stage ' + kind;
+    board.innerHTML = '<svg viewBox="0 0 360 440" role="img" aria-label="' + t(kind) + '">' + (kind === 'tree' ? drawTree() : drawWreath(false)) + '</svg>';
+    setScene(kind); buildTray(); steady(); show('s-play'); place();
+    setTimeout(warmLetter, 1500);
+  }
+  /* 装扮的时候趁空把收尾要用的东西备好，免得收尾那一下才去拿：
+     信要用的那几块字（不然字浮出来时会先闪一下楷体），
+     还有"叮"一声的声音引擎（建一次要一百多毫秒，放在点星星那一下会卡住星星；先建好停着，点的时候再开）。
+     桌布和松枝图不用管，CSS 里一直挂着，页面打开就下了。 */
+  let letterWarmed = false;
+  function warmLetter() {
+    if (letterWarmed) return; letterWarmed = true;
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1));
+    idle(() => {
+      const L = S.letter, sheet = $('#sheet');
+      if (L && document.fonts && document.fonts.load) {
+        cjk(sheet, L.t + L.b + L.f);
+        const fam = getComputedStyle(sheet).getPropertyValue('--letter').trim();
+        document.fonts.load('24px ' + fam, (L.t ? t('to', L.t) : '') + L.b + (L.f ? '— ' + L.f : '')).catch(() => {});
+      }
+    }, { timeout: 2000 });
+    idle(() => {
+      try { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'running') AC.suspend(); } } catch (e) { /* 没声音也能玩 */ }
+    }, { timeout: 4000 });
+  }
+  function refresh() {
+    const ready = S.placed.length >= MIN;
+    $('#doneRow').hidden = !ready || S.sealed;
+    steady();
+  }
+  board.addEventListener('click', (e) => {
+    if (S.phase !== 'decor') return;
+    if (e.target.closest('#topstar')) { if (S.bell) lightStar(); return; }
+    if (e.target.closest('.bell')) return ringBell();
+    if (S.sealed) return;
+    const og = e.target.closest('.o');
+    if (og) { S.placed = S.placed.filter((g) => g !== og); og.remove(); return refresh(); }
+    const svg = board.querySelector('svg'), r = svg.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width * 360, y = (e.clientY - r.top) / r.height * 440;
+    const ok = S.kind === 'tree' ? okTree(x, y) : okWreath(x, y);
+    if (!ok) return hint(S.kind === 'tree' ? 'hMissTree' : 'hMissWreath', null, true);
+    if (S.placed.length >= MAX) return hint('hFull', null, true);
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'o');
+    g.setAttribute('transform', 'translate(' + f1(x) + ' ' + f1(y) + ') rotate(' + Math.round(Math.random() * 36 - 18) + ')');
+    g.innerHTML = '<g class="pop">' + ORN[S.sel] + '</g>';
+    $('#orns').appendChild(g); S.placed.push(g); refresh();
+  });
+  $('#doneBtn').addEventListener('click', () => {
+    if (S.phase !== 'decor' || S.placed.length < MIN) return;
+    S.sealed = true; tray.classList.add('solo'); $('#trayNote').hidden = true;
+    tray.querySelectorAll('.orn').forEach((b) => { b.hidden = !b.classList.contains('special'); });
+    $('#doneRow').hidden = true; $('#undo').hidden = true; steady();
+  });
+  $('#undo').addEventListener('click', () => { if (S.phase !== 'decor' || S.sealed) return; const g = S.placed.pop(); if (g) g.remove(); refresh(); });
+  $('#swap').addEventListener('click', () => { if (S.phase === 'opening') return; openGate(); });
+
+  async function lightStar() {
+    S.phase = 'opening'; const run = S.run;
+    const st = $('#topstar'); st.classList.remove('ready'); st.classList.add('lit');
+    chime(1568); hint('hLit');
+    await wait(1100); if (run !== S.run) return;
+    hintEl.textContent = ''; tray.classList.add('fading'); $('#tools').classList.add('fading');
+    stage.classList.add('glow'); scene.classList.add('gone');
+    await wait(1450); if (run !== S.run) return;
+    toLetter();
+  }
+  /* 最后一样：树顶的星星，或者花环中间的铃铛 */
+  function hangLast() {
+    S.bell = true; tray.classList.add('empty');
+    if (S.kind === 'tree') $('#topstar').classList.add('on', 'ready');
+    else $('#bellSlot').innerHTML = '<g class="bell ready"><path d="M180 109 V142" stroke="#7d342c" stroke-width="1.6"/><g transform="translate(180 166) scale(1.45)"><g class="pop">' + ORN.bell + '</g></g><circle cx="180" cy="160" r="34" fill="transparent"/></g>';
+    steady();
+  }
+  async function ringBell() {
+    S.phase = 'opening'; const run = S.run;
+    const b = board.querySelector('.bell'); b.classList.remove('ready'); b.classList.add('ringing');
+    chime(1568); hint('hRing');
+    await wait(1300); if (run !== S.run) return;
+    hintEl.textContent = ''; stage.classList.add('topaper'); scene.classList.add('gone');
+    tray.classList.add('fading'); $('#tools').classList.add('fading');
+    await wait(900); if (run !== S.run) return;
+    toLetter();
+  }
+  /* 花环：门板褪成信纸，花环缩到右上角。树：星光铺成信纸，树站到右下角。 */
+  async function toLetter() {
+    const isTree = S.kind === 'tree';
+    const svg = board.querySelector('svg'), r = svg.getBoundingClientRect();
+    const box = (x, y, w, h) => ({ left: r.left + x / 360 * r.width, top: r.top + y / 440 * r.height, width: w / 360 * r.width, height: h / 440 * r.height });
+    const vb = isTree ? [30, 16, 300, 388] : [68, 53, 224, 224];
+    const p0 = isTree ? box(0, 0, 360, 440) : box(50, 34, 260, 370), a0 = box.apply(null, vb);
+    const art = clean(svg.cloneNode(true));
+    art.querySelectorAll('.doorbase, .doordetail').forEach((x) => x.remove());
+    art.setAttribute('viewBox', vb.join(' '));
+    const sheet = $('#sheet'), slot = isTree ? $('#foot') : $('#corner');
+    $('#corner').innerHTML = ''; $('#foot').innerHTML = '';
+    sheet.classList.toggle('tree', isTree);
+    fillSheet(); slot.appendChild(art);
+    sheet.classList.add('blank'); $('#s-letter').classList.add('landing'); show('s-letter');
+    if (!reduced) {
+      const p1 = sheet.getBoundingClientRect(), a1 = slot.getBoundingClientRect();
+      const put = (g, q) => { g.style.left = q.left + 'px'; g.style.top = q.top + 'px'; g.style.width = q.width + 'px'; g.style.height = q.height + 'px'; };
+      const ghost = (cls, b0) => { const g = document.createElement('div'); g.className = 'morph ' + cls; put(g, b0); document.body.appendChild(g); return g; };
+      sheet.style.visibility = 'hidden';
+      const gp = ghost('paper', p0), ga = ghost('', a0); ga.appendChild(art.cloneNode(true));
+      gp.getBoundingClientRect(); put(gp, p1); put(ga, a1);
+      await wait(950);
+      /* 不直接换：真信纸先出现在过渡纸底下，过渡纸再淡掉。缩小的树/花环一直盖在上面，最后才拿走，所以它们不闪 */
+      sheet.style.visibility = ''; gp.classList.add('fade');
+      wait(400).then(() => { gp.remove(); ga.remove(); });
+    }
+    sheet.classList.remove('blank'); $('#s-letter').classList.remove('landing');
+  }
+  function clean(svg) {
+    svg.querySelectorAll('.pop').forEach((x) => x.classList.remove('pop'));
+    svg.querySelectorAll('.ready, .ringing').forEach((x) => x.classList.remove('ready', 'ringing'));
+    svg.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id'));
+    return svg;
+  }
+  /* ---------- 信 ---------- */
+  const cjk = (el, x) => el.classList.toggle('cjk', /[\u3400-\u9fff]/.test(x));
+  function fillSheet() {
+    const L = S.letter, sheet = $('#sheet'); cjk(sheet, L.t + L.b + L.f);
+    sheet.querySelector('.l-to').textContent = L.t ? t('to', L.t) : '';
+    sheet.querySelector('.l-body').textContent = L.b;
+    sheet.querySelector('.l-from').textContent = L.f ? '— ' + L.f : '';
+  }
+  /* ---------- 链接：信压进 # 后面，不经过任何服务器 ---------- */
+  const b64u = (u8) => { let s = ''; u8.forEach((x) => { s += String.fromCharCode(x); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  const unb64u = (s) => { s = s.replace(/-/g, '+').replace(/_/g, '/'); const bin = atob(s + '==='.slice((s.length + 3) % 4)); return Uint8Array.from(bin, (c) => c.charCodeAt(0)); };
+  async function pipe(u8, Ctor) { const st = new Blob([u8]).stream().pipeThrough(new Ctor('deflate-raw')); return new Uint8Array(await new Response(st).arrayBuffer()); }
+  async function pack(obj) {
+    const raw = new TextEncoder().encode(JSON.stringify(obj)); let out = raw, tag = '0';
+    if ('CompressionStream' in window) { try { const z = await pipe(raw, CompressionStream); if (z.length < raw.length) { out = z; tag = '1'; } } catch (e) { /* 不压也行 */ } }
+    return 'L' + tag + b64u(out);
+  }
+  async function unpack(h) {
+    let u8 = unb64u(h.slice(2));
+    if (h[1] === '1') u8 = await pipe(u8, DecompressionStream);
+    const o = JSON.parse(new TextDecoder().decode(u8));
+    return { t: String(o.t || '').slice(0, 24), b: String(o.b || '').slice(0, 600), f: String(o.f || '').slice(0, 24) };
+  }
+
+  /* ---------- 写信页 ---------- */
+  /* 信封 347 × 200，晨用 GPT 生的格子绒裁出来。上下两片（下片、封口）一个角度，左右两片一个角度，像几块布缝的。
+     不描边、不加手抖线，层次靠两侧压暗、下片提亮和实的影子。 */
+  const A_TB = 0, A_LR = 45;
+  const fabric = (id, deg) => '<pattern id="' + id + '" patternUnits="userSpaceOnUse" width="520" height="347" patternTransform="rotate(' + deg + ' 173.5 100)"><image href="img/flannel.webp" width="520" height="347"/></pattern>';
+  function drawEnvelope() {
+    const low = (o) => 'M6 199 L156.5 ' + (95 + o) + ' Q173.5 ' + (84 + o) + ' 190.5 ' + (95 + o) + ' L341 199 Z', mouth = 'L157.5 97 Q173.5 106 189.5 97 L342 2.5';
+    const body = 'M0 5 Q0 0 5 2.5 ' + mouth + ' Q347 0 347 5 V192 Q347 200 339 200 H8 Q0 200 0 192 Z';
+    $('#envFront').innerHTML = '<svg viewBox="0 0 347 204"><defs>' + fabric('fabLR', A_LR) + fabric('fabTB', A_TB) + '<clipPath id="pk"><path d="M0 0 ' + mouth + ' L347 0 V200 H0 Z"/></clipPath></defs>' +
+      '<path d="M0 186 V196 Q0 204 8 204 H339 Q347 204 347 196 V186 Z" fill="rgba(40, 10, 8, .32)"/><path d="' + body + '" fill="url(#fabLR)"/><path d="' + body + '" fill="#1a0505" opacity=".26"/>' +
+      '<g clip-path="url(#pk)"><path d="' + low(-7) + '" fill="rgba(30, 6, 6, .55)"/><path d="' + low(0) + '" fill="url(#fabTB)"/><path d="' + low(0) + '" fill="#fff" opacity=".08"/></g></svg>';
+    const open = 'M0 3 C14 -62 96 -138 173.5 -150 C251 -138 333 -62 347 3 V120 H0 Z';
+    $('#envBack').innerHTML = '<svg viewBox="0 -150 347 270"><defs>' + fabric('fabBack', A_TB) + '</defs><path d="' + open + '" fill="url(#fabBack)"/><path d="' + open + '" fill="#1a0505" opacity=".14"/></svg>';
+    const flap = (o) => 'M1 6 Q1 0 7 0 H340 Q346 0 346 6 C293 ' + (52 + o) + ' 230 ' + (104 + o) + ' 188.5 ' + (119 + o) + ' Q173.5 ' + (125 + o) + ' 158.5 ' + (119 + o) + ' C117 ' + (104 + o) + ' 54 ' + (52 + o) + ' 1 6 Z';
+    $('#envFlap').innerHTML = '<svg viewBox="0 0 347 132"><defs>' + fabric('fabFlap', A_TB) + '</defs><path d="' + flap(5) + '" fill="rgba(30, 6, 6, .55)"/><path d="' + flap(0) + '" fill="url(#fabFlap)"/><path d="' + flap(0) + '" fill="#fff" opacity=".1"/></svg>';
+    document.querySelectorAll('.desk .wax').forEach((x) => { x.innerHTML = '<img src="img/patch.webp" alt="">'; });
+    const re = (h) => h.replace(/(fabLR|fabTB|pk|fabFlap)\b/g, 'ie-$1');
+    $('.ie-front').innerHTML = re($('#envFront').innerHTML); $('.ie-flap').innerHTML = re($('#envFlap').innerHTML);
+  }
+  /* 收信的人不用写信，信封等到写信页出现时才画，省得多下一张布 */
+  let envDrawn = false;
+  const ensureEnvelope = () => { if (!envDrawn) { envDrawn = true; drawEnvelope(); } };
+
+  /* 封信和拆开：先量出信纸和信封现在在哪儿，换成另一种排版，再从原来的位置滑过去。信很长、页面滚下去了也接得上。 */
+  const home = $('#s-home'), env = $('#env'), wp = $('#wp'), topOf = (el) => el.getBoundingClientRect().top;
+  let sealing = false;
+  function setHome(st) {
+    home.dataset.state = st;
+    const k = st === 'write' ? 'homeTitle' : 'sentTitle';
+    $('#homeTitle').dataset.t = k; $('#homeTitle').textContent = t(k);
+  }
+  const play = (el, frames, ms, easing, delay) => el.animate(frames, { duration: ms * K, delay: (delay || 0) * K, easing: easing || 'ease', fill: 'both' });
+  const move = (a, b) => [{ transform: 'translateY(' + a + 'px)' }, { transform: 'translateY(' + b + 'px)' }];
+  const GLIDE = 'cubic-bezier(.5, 0, .25, 1)';
+  async function seal(name) {
+    $('#adr').textContent = name ? t('adr', name) : '';
+    if (!env.animate) { setHome('sent'); window.scrollTo(0, 0); return; }
+    sealing = true;
+    const p0 = topOf(wp), y0 = topOf(env);
+    setHome('sealing'); window.scrollTo(0, 0);
+    const dy = y0 - topOf(env), dp = p0 - topOf(wp), all = [];
+    const go = (...a) => { const x = play(...a); all.push(x); return x; };
+    go($('#homeTitle'), [{ opacity: 0 }, { opacity: 1 }], 300, 'ease', 1150);
+    /* 火漆先揭起来 */
+    go($('#sealBtn'), [{ visibility: 'visible', opacity: 1, transform: 'translateX(-50%) scale(1)' }, { visibility: 'visible', opacity: 0, transform: 'translateX(-50%) scale(1.15)' }], 200);
+    go($('#envFlap'), [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], 230, 'cubic-bezier(.2, .7, .3, 1)', 900);
+    go($('#stamp .wax'), [{ opacity: 0, transform: 'scale(1.7)' }, { opacity: 1, transform: 'scale(1)' }], 220, 'cubic-bezier(.5, 0, .9, .5)', 1180);
+    go($('#adr'), [{ opacity: 0 }, { opacity: 1 }], 250, 'ease', 1200);
+    [env, $('#slot')].forEach((el) => go(el, move(dy, 0), 780, GLIDE));
+    go(wp, move(dp - dy, 0), 780, GLIDE);
+    /* 开着的封口先跟着升上来，再合过去 */
+    go($('#envBack'), [{ transform: 'translateY(' + dy + 'px) scaleY(1)', easing: GLIDE }, { transform: 'translateY(0px) scaleY(1)', offset: .82, easing: 'ease-in' }, { transform: 'translateY(0px) scaleY(0)' }], 950, 'linear');
+    await wait(1410);
+    setHome('sent'); all.forEach((x) => x.cancel()); sealing = false;
+    play(env, [{ transform: 'translateY(0)' }, { transform: 'translateY(2.5px)' }, { transform: 'translateY(0)' }], 170, 'ease-out');
+  }
+  async function unseal() {
+    if (sealing) return;
+    if (!env.animate) { setHome('write'); return; }
+    sealing = true; window.scrollTo(0, 0);
+    setHome('write'); const p1 = topOf(wp), y1 = topOf(env);
+    home.dataset.state = 'sealing'; const dy = y1 - topOf(env), dp = p1 - topOf(wp), all = [];
+    const go = (...a) => { const x = play(...a); all.push(x); return x; };
+    go($('#stamp'), [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.25)' }], 170);
+    go($('#adr'), [{ opacity: 1 }, { opacity: 0 }], 170);
+    go($('#sealBtn'), [{ visibility: 'visible', opacity: 0 }, { visibility: 'visible', opacity: 1 }], 200, 'ease', 790);
+    go($('#envFlap'), [{ transform: 'scaleY(1)' }, { transform: 'scaleY(0)' }], 170, 'ease-in', 130);
+    [env, $('#slot')].forEach((el) => go(el, move(0, dy), 620, GLIDE, 360));
+    go(wp, move(0, dp - dy), 620, GLIDE, 360);
+    go($('#envBack'), [{ transform: 'translateY(0px) scaleY(0)' }, { transform: 'translateY(0px) scaleY(1)', offset: .14, easing: GLIDE }, { transform: 'translateY(' + dy + 'px) scaleY(1)' }], 720, 'linear', 260);
+    await wait(990);
+    setHome('write'); all.forEach((x) => x.cancel()); sealing = false;
+  }
+  const fTo = $('#f-to'), fBody = $('#f-body'), fFrom = $('#f-from');
+  const readForm = () => ({ t: fTo.value.trim(), b: fBody.value.trim(), f: fFrom.value.trim() });
+  const count = () => { $('#count').textContent = fBody.value.length + ' / 600'; $('#grow').dataset.v = fBody.value; cjk($('#form'), fTo.value + fBody.value + fFrom.value); };
+  [fBody, fTo, fFrom].forEach((x) => x.addEventListener('input', count));
+  function fillSample(prev) {
+    if (!fBody.value || (prev && fBody.value === T[prev].sBody)) fBody.value = t('sBody');
+    if (!fTo.value || (prev && fTo.value === T[prev].sTo)) fTo.value = t('sTo');
+    if (!fFrom.value || (prev && fFrom.value === T[prev].sFrom)) fFrom.value = t('sFrom');
+    count();
+  }
+  $('#form').addEventListener('submit', async (e) => {
+    e.preventDefault(); if (sealing || home.dataset.state !== 'write') return;
+    const L = readForm();
+    if (!L.b) { fBody.focus(); fBody.placeholder = t('empty'); return; }
+    if (document.activeElement) document.activeElement.blur();
+    $('#link').value = location.href.split('#')[0] + '#' + await pack(L);
+    $('#copied').textContent = ''; seal(L.t);
+  });
+  /* 回车不封信：写给 → 正文，署名 → 收起键盘 */
+  fTo.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); fBody.focus(); } });
+  fFrom.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); fFrom.blur(); } });
+  $('#reopen').addEventListener('click', unseal);
+  $('#copy').addEventListener('click', async () => {
+    const el = $('#link');
+    try { await navigator.clipboard.writeText(el.value); $('#copied').textContent = t('copied'); }
+    catch (e) { el.focus(); el.select(); $('#copied').textContent = t('copyFail'); }
+  });
+  $('#preview').addEventListener('click', () => {
+    const L = readForm(); if (!L.b) { fBody.focus(); fBody.placeholder = t('empty'); return; }
+    S.letter = L; S.previewing = true; openGate(true);
+  });
+  $('#toHome').addEventListener('click', () => { unpick(); show('s-home'); });
+  $('#writeOne').addEventListener('click', () => { S.previewing = true; setHome('write'); count(); show('s-home'); });
+  $('#again').addEventListener('click', () => openGate());
+
+  /* ---------- 选择页 ---------- */
+  /* 点中一边：那边开灯，另一边暗下去，停半秒再进去。中途退回去就作废。 */
+  let pickTimer = 0;
+  function unpick() { clearTimeout(pickTimer); pickTimer = 0; $('#choose').classList.remove('picked'); document.querySelectorAll('.pick.on').forEach((x) => x.classList.remove('on')); }
+  function pick(b) {
+    if (pickTimer) return;
+    $('#choose').classList.add('picked'); b.classList.add('on');
+    pickTimer = setTimeout(() => { startPlay(b.dataset.kind); unpick(); }, 850 * K);
+  }
+  /* 进选择页时先把毛毡树、花环、挂件下好，点进装扮页就不用等 */
+  let warmed = false;
+  const warm = () => { if (warmed) return; warmed = true; ['tree', 'wreath', 'orn', 'special'].forEach((n) => { new Image().src = 'img/' + n + '.webp'; }); };
+  /* 收信人开场：先看到封好的信封（intro 为真时），点冬青抖一下，再出现树和花环。再装扮一次、换一样装扮不再走开场。 */
+  let gateLede = 'gateLede', introTimer = 0;
+  function gateText() {
+    const L = S.letter, n = L.f;
+    $('#gateTitle').textContent = n ? t('gateFrom', n) : t('gateAnon');
+    $('#gateLede').textContent = gateLede === 'introTight' ? (n ? t('introTight', n) : t('introTightAnon')) : t(gateLede);
+    $('#introAdr').textContent = L.t ? t('adr', L.t) : '';
+    $('#introEnv').setAttribute('aria-label', t('introAria'));
+  }
+  function openGate(intro) {
+    warm(); unpick(); clearTimeout(introTimer);
+    if (intro === true) ensureEnvelope();
+    const g = $('#s-gate'), env = $('#introEnv');
+    g.dataset.step = intro === true ? 'sealed' : 'open';
+    gateLede = intro === true ? 'introLede' : 'gateLede';
+    env.hidden = intro !== true; env.classList.remove('shake', 'away'); $('#choose').classList.remove('appear');
+    gateText();
+    $('#toHome').hidden = !S.previewing;
+    show('s-gate');
+  }
+  $('#introEnv').addEventListener('click', () => {
+    const g = $('#s-gate'), env = $('#introEnv');
+    if (g.dataset.step !== 'sealed' || env.classList.contains('shake')) return;
+    env.classList.add('shake'); gateLede = 'introTight'; gateText();
+    introTimer = setTimeout(() => {
+      env.classList.add('away');
+      introTimer = setTimeout(() => { env.hidden = true; g.dataset.step = 'open'; $('#choose').classList.add('appear'); }, 350 * K);
+    }, 1300 * K);
+  });
+  document.querySelectorAll('.pick').forEach((b) => b.addEventListener('click', () => pick(b)));
+  /* 卡里的树比花环大太多，缩小三分之一，脚踩在地毯上 */
+  const CARD_TREE = 'translate(180 393) scale(.68) translate(-180 -401)';
+  function drawPicks() {
+    const plain = (x) => x.replace(/ id="[^"]+"/g, ''), sc = (x, more) => '<g class="sc' + (more || '') + '" filter="url(#wob2)">' + x + '</g>';
+    const wall = (y, g) => '<g stroke="none"><rect x="30" y="' + y + '" width="300" height="380" ' + vr('paper') + '/><rect x="30" y="' + g + '" width="300" height="' + (y + 380 - g) + '" ' + vr('ground') + '/></g><path class="sc" d="M30 ' + g + ' H330"/>';
+    const dusk = (y) => '<rect class="dusk" x="30" y="' + y + '" width="300" height="380"/>', gifts = (a) => sc(a.map((g) => gift.apply(null, g)).join(''), ' gf');
+    const dots = (a) => a.map(([x, y], k) => '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="4.2" fill="' + (k % 2 ? '#fbe6a6' : '#f7c95c') + '" stroke="#b98a2c" stroke-width=".9"/>').join('');
+    /* 选中才亮的灯：树上的小灯串、门边的壁灯和小松树 */
+    const string = [];
+    [112, 178, 244, 310].forEach((y, i) => { const [l, r] = treeRow(y), n = 4 + i; for (let k = 0; k < n; k++) { const u = k / (n - 1); string.push([l + 16 + (r - l - 32) * u, y + 26 + 40 * u * (1 - u)]); } });
+    $('#pickTree').innerHTML = '<svg viewBox="30 20 300 380" aria-hidden="true">' + wall(20, 368) + sc('<g transform="translate(44 26) scale(.86)">' + drawWindow() + '</g><ellipse cx="180" cy="386" rx="112" ry="10" ' + vr('rug') + '/>') +
+      '<g transform="' + CARD_TREE + '">' + plain(drawTree(true)) + '</g>' + gifts([[44, 344, 46, 44, 'g0', 'g3'], [82, 364, 30, 27, 'g1', 'g0'], [276, 350, 40, 39, 'g2', 'g3']]) + dusk(20) + '<g class="lamp" transform="' + CARD_TREE + '">' + dots(string) + '</g></svg>';
+    const at = 'transform="translate(-50 -30)"';
+    $('#pickWreath').innerHTML = '<svg viewBox="30 -25 300 380" aria-hidden="true">' + wall(-25, 324) +
+      sc('<rect x="84" y="4" width="192" height="320" ' + vr('trim') + '/><path d="M74 4 Q80 -10 104 -7 T152 -8 T204 -7 T250 -8 Q282 -11 286 4 Z" ' + vr('g3') + '/><rect x="95" y="15" width="170" height="309" style="fill:var(--door);stroke:var(--door-edge)"/><path d="M110 30 H250 V196 H110 Z M110 214 H250 V308 H110 Z" style="stroke:var(--door-line)"/><circle cx="256" cy="205" r="5.5" fill="#d8b24a" stroke="#8a6c2a"/><g ' + at + '>' + drawLantern('trim') + '</g><g transform="translate(54 2) scale(.8)">' + drawPot() + '</g>') +
+      '<g class="hang"><path d="M180 15 V50" stroke="#b8493f" stroke-width="3"/><g transform="translate(180 108) scale(.72) translate(-180 -165)">' + plain(drawWreath(true)) + '</g></g>' +
+      gifts([[284, 298, 36, 38, 'g0', 'g3'], [264, 316, 27, 24, 'g1', 'g0']]) + dusk(-25) +
+      '<g class="lamp"><circle cx="304" cy="122" r="32" fill="#f8dc86" opacity=".45"/><g class="sc" ' + at + '><path d="M342 134 H366 L362 172 H346 Z" fill="#fbdf8c"/></g>' + dots([[56, 204], [47, 226], [64, 236], [43, 258], [60, 268], [70, 290], [40, 293]]) + '</g></svg>';
+  }
+
+  /* ---------- 语言 ---------- */
+  function applyLang(prev) {
+    document.documentElement.lang = lang;
+    pageTitle();
+    document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
+    $('#lang').textContent = t('other'); labelMode();
+    if (home.dataset.state === 'write') fillSample(prev);
+    if (S.letter && !$('#s-gate').hidden) gateText();
+    if (!$('#s-play').hidden) steady();
+  }
+  $('#lang').addEventListener('click', () => { const prev = lang; lang = lang === 'zh' ? 'en' : 'zh'; applyLang(prev); });
+
+  /* ---------- 日间和夜间 ---------- */
+  /* 平时跟着手机的深浅色走；自己点过以后，这一次就听自己的。不记录，下次打开重新跟手机。 */
+  const root = document.documentElement, darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
+  let modeByHand = false;
+  function labelMode() { $('#mode').setAttribute('aria-label', t(root.dataset.mode === 'night' ? 'toDay' : 'toNight')); }
+  function setMode(m) { root.dataset.mode = m; labelMode(); }
+  $('#mode').addEventListener('click', () => { modeByHand = true; setMode(root.dataset.mode === 'night' ? 'day' : 'night'); });
+  if (darkMQ.addEventListener) darkMQ.addEventListener('change', (e) => { if (!modeByHand) setMode(e.matches ? 'night' : 'day'); });
+
+  /* ---------- 开场 ---------- */
+  drawPicks(); applyLang();
+  const h = location.hash.slice(1);
+  if (!/^L[01]/.test(h)) ensureEnvelope();
+  if (/^L[01]/.test(h)) {
+    unpack(h).then((L) => { if (!L.b) throw 0; S.letter = L; openGate(true); })
+      .catch(() => { $('#s-home').querySelector('.lede').textContent = t('bad'); });
+  }
+})();
+</script>
+</body>
+</html>
