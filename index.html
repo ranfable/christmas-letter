@@ -168,7 +168,8 @@ h1 { font-family: var(--hand); font-size: 30px; line-height: 1.25; margin: 22px 
 .grow::after, .grow textarea { grid-area: 1 / 1; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 42px; min-height: 210px; }
 .grow::after { content: attr(data-v) ' '; visibility: hidden; }
 .grow textarea { resize: none; overflow: hidden; }
-.grow textarea::placeholder { color: #a08a6c; opacity: 1; }
+/* 示例信（阿树写给小满）只是灰色提示，不是真的字；一打字就消失 */
+.desk input::placeholder, .grow textarea::placeholder { color: #b8a588; opacity: 1; }
 
 .env { position: relative; z-index: 2; margin-top: calc(var(--eh) * -.64); }
 .env-back { position: absolute; z-index: 0; left: 0; right: 0; bottom: calc(var(--ew) * .2305); transform-origin: 50% 55.6%; }
@@ -1103,18 +1104,19 @@ body.reading .after .btn { background: #f3e6cd; color: #6e2f2c; border-color: #3
   }
   const fTo = $('#f-to'), fBody = $('#f-body'), fFrom = $('#f-from');
   const readForm = () => ({ t: fTo.value.trim(), b: fBody.value.trim(), f: fFrom.value.trim() });
-  const count = () => { $('#count').textContent = fBody.value.length + ' / 600'; $('#grow').dataset.v = fBody.value; cjk($('#form'), fTo.value + fBody.value + fFrom.value); };
+  /* 框是空的时候，按灰色提示的字来撑高度、选中文字体 */
+  const shown = (x) => x.value || x.placeholder;
+  const count = () => { $('#count').textContent = fBody.value.length + ' / 600'; $('#grow').dataset.v = shown(fBody); cjk($('#form'), shown(fTo) + shown(fBody) + shown(fFrom)); };
   [fBody, fTo, fFrom].forEach((x) => x.addEventListener('input', count));
-  function fillSample(prev) {
-    if (!fBody.value || (prev && fBody.value === T[prev].sBody)) fBody.value = t('sBody');
-    if (!fTo.value || (prev && fTo.value === T[prev].sTo)) fTo.value = t('sTo');
-    if (!fFrom.value || (prev && fFrom.value === T[prev].sFrom)) fFrom.value = t('sFrom');
+  /* 示例信放在 placeholder 里当灰色提示，不填进框；换语言时跟着换 */
+  function hints() {
+    fTo.placeholder = t('sTo'); fBody.placeholder = t('sBody'); fFrom.placeholder = t('sFrom');
     count();
   }
   $('#form').addEventListener('submit', async (e) => {
     e.preventDefault(); if (sealing || home.dataset.state !== 'write') return;
     const L = readForm();
-    if (!L.b) { fBody.focus(); fBody.placeholder = t('empty'); return; }
+    if (!L.b) { fBody.focus(); fBody.placeholder = t('empty'); count(); return; }
     if (document.activeElement) document.activeElement.blur();
     $('#link').value = location.href.split('#')[0] + '#' + await pack(L);
     $('#copied').textContent = ''; seal(L.t);
@@ -1129,7 +1131,10 @@ body.reading .after .btn { background: #f3e6cd; color: #6e2f2c; border-color: #3
     catch (e) { el.focus(); el.select(); $('#copied').textContent = t('copyFail'); }
   });
   $('#preview').addEventListener('click', () => {
-    const L = readForm(); if (!L.b) { fBody.focus(); fBody.placeholder = t('empty'); return; }
+    /* 什么都还没写，就拿示例信给 TA 先看看；写了一半没写正文，提醒先写两句 */
+    let L = readForm();
+    if (!L.t && !L.b && !L.f) L = { t: t('sTo'), b: t('sBody'), f: t('sFrom') };
+    if (!L.b) { fBody.focus(); fBody.placeholder = t('empty'); count(); return; }
     S.letter = L; S.previewing = true; openGate(true);
   });
   $('#toHome').addEventListener('click', () => { unpick(); show('s-home'); });
@@ -1199,16 +1204,16 @@ body.reading .after .btn { background: #f3e6cd; color: #6e2f2c; border-color: #3
   }
 
   /* ---------- 语言 ---------- */
-  function applyLang(prev) {
+  function applyLang() {
     document.documentElement.lang = lang;
     pageTitle();
     document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
     $('#lang').textContent = t('other'); labelMode();
-    if (home.dataset.state === 'write') fillSample(prev);
+    hints();
     if (S.letter && !$('#s-gate').hidden) gateText();
     if (!$('#s-play').hidden) steady();
   }
-  $('#lang').addEventListener('click', () => { const prev = lang; lang = lang === 'zh' ? 'en' : 'zh'; applyLang(prev); });
+  $('#lang').addEventListener('click', () => { lang = lang === 'zh' ? 'en' : 'zh'; applyLang(); });
 
   /* ---------- 日间和夜间 ---------- */
   /* 平时跟着手机的深浅色走；自己点过以后，这一次就听自己的。不记录，下次打开重新跟手机。 */
